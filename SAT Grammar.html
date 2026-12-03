@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAT Grammar Rapid Triage &amp; Mastery Sprint</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --navy: #0f172a;
+      --indigo: #1e3a8a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --green-bg: #ecfdf5;
+      --green-border: #10b981;
+      --green-text: #065f46;
+      --red-bg: #fff1f2;
+      --red-border: #f43f5e;
+      --red-text: #9f1239;
+      --amber-bg: #fffbeb;
+      --amber-border: #f59e0b;
+      --amber-text: #92400e;
+      --radius: 12px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      background: linear-gradient(135deg, var(--navy), var(--indigo));
+      color: #ffffff;
+      padding: 16px 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .top-inner { max-width: 1020px; margin: 0 auto; }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .brand h1 { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.86rem; color: #bfdbfe; margin-top: 2px; }
+
+    .stats-cluster { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .stat-pill.study { background: rgba(245, 158, 11, 0.24); border-color: rgba(251, 191, 36, 0.65); color: #fef3c7; }
+    .stat-pill.known { background: rgba(16, 185, 129, 0.24); border-color: rgba(52, 211, 153, 0.65); color: #d1fae5; }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .prog-known { height: 100%; background: #34d399; transition: width 0.25s ease; }
+    .prog-study { height: 100%; background: #fbbf24; transition: width 0.25s ease; }
+
+    /* MAIN NAV */
+    .main-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .nav-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      overflow-x: auto;
+      gap: 6px;
+      padding: 8px 12px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: 1.5px solid transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .nav-tab:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-tab.active { background: var(--accent-soft); border-color: #bfdbfe; color: var(--indigo); }
+
+    /* LAYOUT */
+    .container { max-width: 1020px; margin: 20px auto 48px auto; padding: 0 16px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    h2 { font-size: 1.32rem; color: var(--navy); margin-bottom: 8px; }
+    h3 { font-size: 1.04rem; color: var(--indigo); margin-bottom: 8px; }
+    p.lead { font-size: 0.98rem; color: var(--muted); margin-bottom: 16px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 780px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: all 0.14s;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--surface-alt); border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-green { background: #059669; border-color: #059669; color: #ffffff; }
+    .btn-green:hover:not(:disabled) { background: #047857; }
+    .btn-amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-text); }
+    .btn-amber:hover:not(:disabled) { background: #fef3c7; }
+    .btn-red { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+    .btn-red:hover:not(:disabled) { background: #ffe4e6; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    /* INFO & STUDY PLAN */
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 15px;
+    }
+
+    .info-box strong { display: block; color: var(--indigo); margin-bottom: 4px; }
+    .info-box p { font-size: 0.89rem; color: var(--muted); }
+
+    .plan-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .plan-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface-alt);
+    }
+
+    .plan-item.done { background: var(--green-bg); border-color: var(--green-border); }
+    .plan-item input { width: 19px; height: 19px; margin-top: 2px; accent-color: #059669; cursor: pointer; flex-shrink: 0; }
+    .plan-day { display: block; font-weight: 800; color: var(--indigo); font-size: 0.9rem; }
+    .plan-desc { font-size: 0.89rem; color: var(--text); }
+
+    /* TRIAGE MODE */
+    .sub-toggle {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .sub-toggle button {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .sub-toggle button.active { background: var(--navy); color: #ffffff; }
+
+    .triage-stage { max-width: 720px; margin: 0 auto; }
+
+    .triage-card {
+      border: 2px solid var(--indigo);
+      border-radius: 14px;
+      padding: 28px 24px;
+      text-align: center;
+      background: var(--surface);
+      margin-bottom: 16px;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .triage-title { font-size: 1.55rem; font-weight: 800; color: var(--navy); letter-spacing: -0.01em; }
+    .triage-check-q {
+      font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 600px;
+    }
+
+    .pos-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .peek-box {
+      margin-top: 10px;
+      width: 100%;
+      text-align: left;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 15px 17px;
+      font-size: 0.92rem;
+    }
+
+    .ex-good { color: var(--green-text); font-family: Georgia, serif; margin-top: 6px; }
+    .ex-bad { color: var(--red-text); font-family: Georgia, serif; margin-top: 4px; }
+
+    .triage-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) { .triage-actions { grid-template-columns: 1fr; } }
+
+    .triage-btn {
+      padding: 14px 12px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .triage-btn small { font-size: 0.74rem; font-weight: 600; opacity: 0.85; }
+    .triage-btn.btn-unk { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+    .triage-btn.btn-fuz { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-text); }
+    .triage-btn.btn-kno { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+
+    .kbd-hint { text-align: center; font-size: 0.78rem; color: var(--muted); }
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface-alt);
+      font-family: ui-monospace, monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    /* QUICK LIST SCAN & RULE CARDS */
+    .search-input {
+      padding: 9px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      width: 240px;
+      max-width: 100%;
+    }
+
+    .scan-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .scan-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      background: var(--surface);
+      flex-wrap: wrap;
+    }
+
+    .scan-row.st-known { background: #f6fef9; border-color: #a7f3d0; }
+    .scan-row.st-unknown { background: #fff8f8; border-color: #fecdd3; }
+    .scan-row.st-fuzzy { background: #fffdf4; border-color: #fde68a; }
+
+    .scan-info { flex: 1; min-width: 240px; }
+    .scan-info strong { font-size: 1rem; color: var(--navy); }
+    .scan-info p { font-size: 0.87rem; color: var(--muted); margin-top: 3px; }
+
+    .scan-btns { display: flex; gap: 5px; flex-shrink: 0; }
+    .mini-st {
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .mini-st.active-unk { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+    .mini-st.active-fuz { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-text); }
+    .mini-st.active-kno { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+
+    /* STUDY & ACTIVE RECALL */
+    .rule-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rule-card.st-known { border-color: var(--green-border); background: #f7fef9; }
+    .rule-card.st-unknown { border-color: var(--red-border); background: #fffafa; }
+    .rule-card.st-fuzzy { border-color: var(--amber-border); background: #fffdf5; }
+
+    .rule-trap {
+      font-size: 0.85rem;
+      color: var(--indigo);
+      background: #f1f5f9;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border-left: 3px solid var(--indigo);
+    }
+
+    .flashcard {
+      border: 2px solid var(--indigo);
+      border-radius: 14px;
+      padding: 26px 22px;
+      background: var(--surface);
+      text-align: center;
+      margin-bottom: 16px;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .fc-kicker { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; color: var(--accent); }
+    .fc-prompt { font-size: 1.15rem; font-weight: 700; color: var(--navy); }
+    .fc-answer {
+      margin-top: 8px;
+      text-align: left;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    /* REFERENCE CHEAT TABLES */
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-top: 8px;
+    }
+
+    .ref-table th, .ref-table td {
+      border: 1px solid var(--border-soft);
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .ref-table th { background: var(--surface-alt); color: var(--indigo); font-weight: 800; }
+
+    /* QUIZ / MCQ */
+    .mcq-passage {
+      font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+      font-size: 1.07rem;
+      line-height: 1.75;
+      background: var(--surface-alt);
+      border-left: 4px solid var(--accent);
+      padding: 16px 20px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 16px;
+      color: #1e293b;
+    }
+
+    .mcq-passage ul { padding-left: 20px; margin-top: 8px; }
+    .mcq-passage li { margin-bottom: 4px; }
+
+    .mcq-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mcq-options.single-col { grid-template-columns: 1fr; }
+    @media (max-width: 640px) { .mcq-options { grid-template-columns: 1fr; } }
+
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.45;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-btn.correct { border-color: var(--green-border); background: var(--green-bg); color: var(--green-text); }
+    .opt-btn.wrong { border-color: var(--red-border); background: var(--red-bg); color: var(--red-text); }
+
+    .opt-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .opt-btn.correct .opt-badge { background: var(--green-border); border-color: var(--green-border); color: #ffffff; }
+    .opt-btn.wrong .opt-badge { background: var(--red-border); border-color: var(--red-border); color: #ffffff; }
+
+    .feedback-box {
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      border: 1.5px solid transparent;
+      margin-bottom: 14px;
+    }
+
+    .feedback-box.correct { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+    .feedback-box.wrong { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+
+    .score-banner {
+      background: linear-gradient(135deg, var(--navy), var(--accent));
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .score-num { font-size: 2.6rem; font-weight: 800; line-height: 1.1; margin: 6px 0; }
+
+    .missed-item {
+      border: 1.5px solid var(--red-border);
+      background: var(--red-bg);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="top-bar">
+    <div class="top-inner">
+      <div class="top-row">
+        <div class="brand">
+          <h1>SAT Grammar Rapid Triage &amp; Mastery Sprint</h1>
+          <p>26 Core Study Guide Rules &bull; Personal Weak-Rule Triage &bull; Active Recall &amp; 24-Item SAT Quiz</p>
+        </div>
+        <div class="stats-cluster">
+          <span class="stat-pill" id="stat-triaged">Triaged: 0 / 26</span>
+          <span class="stat-pill study" id="stat-deck">My Weak Rules: 0</span>
+          <span class="stat-pill known" id="stat-known">Mastered: 0</span>
+        </div>
+      </div>
+      <div class="progress-track" aria-label="Grammar rule mastery progress">
+        <div class="prog-known" id="prog-known" style="width:0%"></div>
+        <div class="prog-study" id="prog-study" style="width:0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION -->
+  <nav class="main-nav" aria-label="Lesson navigation">
+    <div class="nav-inner">
+      <button class="nav-tab active" data-tab="start" onclick="switchTab('start')">1. Intro &amp; Study Plan</button>
+      <button class="nav-tab" data-tab="triage" onclick="switchTab('triage')">2. Rapid Rule Triage (26 Rules)</button>
+      <button class="nav-tab" data-tab="deck" onclick="switchTab('deck')">3. Study &amp; Active Recall</button>
+      <button class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">4. SAT Grammar Quiz (24 Qs)</button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ==================== TAB 1: INTRO & STUDY PLAN ==================== -->
+    <section id="panel-start" class="panel active">
+      <div class="card">
+        <h2>Master the Exact Rules Tested on the Digital SAT</h2>
+        <p class="lead">
+          Unlike open-ended reading passages, SAT Grammar &amp; Expression of Ideas test a finite, predictable set of <strong>26 rules</strong>. Use <strong>Rapid Rule Triage</strong> first to separate rules you already execute automatically from traps that still trip you up (like <em>however;</em> vs. <em>; however,</em> or dangling modifiers), then drill only your weak spots until every rule is locked in.
+        </p>
+
+        <div class="grid-4" style="margin-bottom:18px;">
+          <div class="info-box">
+            <strong>1. Transitions &amp; Synthesis</strong>
+            <p>Continuers, Contradictors, Cause/Effect, and Familiar vs. Unfamiliar Audience notes.</p>
+          </div>
+          <div class="info-box">
+            <strong>2. Punctuation Boundaries</strong>
+            <p>Semicolons, complex lists, dependent clauses, OSASCOMP adjectives, dashes, and colons.</p>
+          </div>
+          <div class="info-box">
+            <strong>3. Tenses &amp; Agreement</strong>
+            <p>Perfect tenses, crossing out phrases, gerunds, and singular/plural indefinite pronouns.</p>
+          </div>
+          <div class="info-box">
+            <strong>4. Pronouns, Modifiers &amp; Style</strong>
+            <p>Ambiguous pronouns, dangling modifiers, parallel lists, apostrophes, and indirect questions.</p>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-primary" onclick="switchTab('triage')">Launch Rapid Rule Triage →</button>
+          <button class="btn" onclick="switchTab('quiz')">Take Full 24-Question SAT Quiz</button>
+          <button class="btn btn-sm btn-red" style="margin-left:auto;" onclick="resetAllProgress()">Reset Progress</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Grammar Sprint Study Plan</h2>
+        <p class="lead">Work through these four short sessions to turn grammar into the fastest, highest-accuracy points on test day.</p>
+        <ul class="plan-list" id="study-plan-list"></ul>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: RAPID RULE TRIAGE ==================== -->
+    <section id="panel-triage" class="panel">
+      <div class="card">
+        <div class="bar-row">
+          <div>
+            <h2>Rapid Rule Triage (26 Rules)</h2>
+            <p style="font-size:0.88rem; color:var(--muted);">Test your instant instinct on each rule. If you hesitate on the diagnostic prompt, flag it for your Weak Rules deck.</p>
+          </div>
+          <div class="sub-toggle" role="tablist">
+            <button id="triage-mode-card" class="active" onclick="setTriageView('card')">Rapid Card Triage</button>
+            <button id="triage-mode-list" onclick="setTriageView('list')">Full Guide Scan (All 26)</button>
+          </div>
+        </div>
+
+        <!-- CARD TRIAGE -->
+        <div id="triage-card-view">
+          <div class="triage-stage">
+            <div class="bar-row">
+              <span id="triage-remaining" style="font-size:0.88rem; font-weight:700; color:var(--muted);">26 untriaged rules left</span>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm" id="triage-undo-btn" onclick="undoTriage()" disabled>↶ Undo Last</button>
+                <button class="btn btn-sm" onclick="shuffleUntriaged()">Shuffle Order</button>
+              </div>
+            </div>
+
+            <div id="triage-done-banner" class="hidden" style="text-align:center; padding:32px 20px; background:var(--green-bg); border:1.5px solid var(--green-border); border-radius:12px; color:var(--green-text); margin-bottom:14px;">
+              <h3 style="color:var(--green-text); font-size:1.2rem;">All 26 Grammar Rules Triaged!</h3>
+              <p style="margin:8px 0 16px 0;" id="triage-done-summary"></p>
+              <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="switchTab('deck')">Drill My Weak Rules →</button>
+                <button class="btn btn-green" onclick="switchTab('quiz')">Run Custom Weak-Rules Quiz →</button>
+              </div>
+            </div>
+
+            <div id="triage-active-stage">
+              <div class="triage-card">
+                <span class="pos-pill" id="tc-cat">Transitions</span>
+                <div class="triage-title" id="tc-title">Rule Title</div>
+                <p class="triage-check-q" id="tc-check"></p>
+                <button class="btn btn-sm" id="tc-peek-btn" onclick="toggleTriagePeek()">👁 Peek Rule &amp; Example (Space)</button>
+                <div class="peek-box hidden" id="tc-peek-box" aria-live="polite"></div>
+              </div>
+
+              <div class="triage-actions">
+                <button class="triage-btn btn-unk" onclick="rateTriage('unknown')">
+                  <span>✗ Need Practice</span>
+                  <small>Add to Weak Rules (1 / ←)</small>
+                </button>
+                <button class="triage-btn btn-fuz" onclick="rateTriage('fuzzy')">
+                  <span>~ Shaky / Sometimes Miss</span>
+                  <small>Add to Weak Rules (2 / ↓)</small>
+                </button>
+                <button class="triage-btn btn-kno" onclick="rateTriage('known')">
+                  <span>✓ Mastered Cold</span>
+                  <small>Skip for Now (3 / →)</small>
+                </button>
+              </div>
+
+              <div class="kbd-hint">
+                Keyboard shortcuts: <span class="kbd">1</span> / <span class="kbd">←</span> Need Practice &bull;
+                <span class="kbd">2</span> / <span class="kbd">↓</span> Shaky &bull;
+                <span class="kbd">3</span> / <span class="kbd">→</span> Mastered &bull;
+                <span class="kbd">Space</span> Peek Rule
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FULL GUIDE SCAN -->
+        <div id="triage-list-view" class="hidden">
+          <div class="bar-row">
+            <input type="search" id="scan-search" class="search-input" placeholder="Search rules or keywords..." oninput="renderScanList()">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <select id="scan-cat-filter" class="search-input" style="width:auto;" onchange="renderScanList()">
+                <option value="all">All Topics (A–J)</option>
+                <option value="trans">Transitions &amp; Synthesis</option>
+                <option value="punct">Punctuation &amp; Boundaries</option>
+                <option value="verbs">Tenses &amp; Agreement</option>
+                <option value="style">Pronouns, Modifiers &amp; Style</option>
+              </select>
+              <select id="scan-status-filter" class="search-input" style="width:auto;" onchange="renderScanList()">
+                <option value="all">All Statuses</option>
+                <option value="untriaged">Untriaged Only</option>
+                <option value="deck">My Weak Rules</option>
+                <option value="known">Mastered</option>
+              </select>
+            </div>
+          </div>
+          <div class="scan-list" id="scan-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: STUDY & ACTIVE RECALL ==================== -->
+    <section id="panel-deck" class="panel">
+      <div class="card">
+        <div class="bar-row">
+          <div>
+            <h2>Study Cards &amp; Active Recall</h2>
+            <p style="font-size:0.88rem; color:var(--muted);">Review your flagged rules with clear examples and SAT traps, or switch to Active Recall to diagnose error sentences from memory.</p>
+          </div>
+          <div class="sub-toggle">
+            <button id="deck-view-recall" class="active" onclick="setDeckView('recall')">Active Recall Drill</button>
+            <button id="deck-view-cards" onclick="setDeckView('cards')">Rule Reference Cards</button>
+            <button id="deck-view-charts" onclick="setDeckView('charts')">Quick Cheat Charts</button>
+          </div>
+        </div>
+
+        <div class="bar-row" id="deck-filter-row">
+          <select id="deck-filter" class="search-input" style="width:auto;" onchange="refreshDeckViews()">
+            <option value="deck">My Weak Rules (Need Practice + Shaky)</option>
+            <option value="all">All 26 Grammar Rules</option>
+            <option value="trans">Cluster 1: Transitions &amp; Synthesis</option>
+            <option value="punct">Cluster 2: Punctuation &amp; Boundaries</option>
+            <option value="verbs">Cluster 3: Tenses &amp; Agreement</option>
+            <option value="style">Cluster 4: Pronouns, Modifiers &amp; Style</option>
+          </select>
+          <button class="btn btn-sm" id="deck-shuffle-btn" onclick="shuffleRecallDeck()">Shuffle Recall Cards</button>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div id="deck-empty" class="hidden" style="text-align:center; padding:32px 18px; background:var(--amber-bg); border:1.5px solid var(--amber-border); border-radius:12px; color:var(--amber-text);">
+          <strong style="font-size:1.05rem;">Your Weak Rules deck is currently empty!</strong>
+          <p style="margin:8px 0 14px 0; font-size:0.92rem;">Use <strong>Rapid Rule Triage</strong> to flag tricky rules, or switch the filter above to <strong>All 26 Grammar Rules</strong>.</p>
+          <button class="btn btn-primary" onclick="switchTab('triage')">Go to Rapid Rule Triage →</button>
+        </div>
+
+        <!-- ACTIVE RECALL VIEW -->
+        <div id="deck-recall-stage" class="triage-stage">
+          <div class="bar-row">
+            <span id="deck-counter" style="font-size:0.88rem; font-weight:700; color:var(--muted);">Card 1 of 10</span>
+            <span id="deck-status-tag" class="pos-pill">Need Practice</span>
+          </div>
+
+          <div class="flashcard">
+            <div class="fc-kicker" id="fc-kicker">Active Recall Challenge</div>
+            <div class="fc-prompt" id="fc-prompt"></div>
+            <p id="fc-sub" style="font-size:0.88rem; color:var(--muted);"></p>
+            <div style="margin-top:8px;">
+              <button class="btn btn-primary" id="fc-reveal-btn" onclick="revealDeckCard()">Reveal Exact Rule &amp; Fix</button>
+            </div>
+            <div id="fc-answer" class="fc-answer hidden" aria-live="polite"></div>
+          </div>
+
+          <div class="bar-row">
+            <button class="btn" onclick="moveDeck(-1)">← Previous</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-amber" onclick="rateDeckCard('fuzzy')">Keep Practicing</button>
+              <button class="btn btn-green" onclick="rateDeckCard('known')">Mastered ✓</button>
+            </div>
+            <button class="btn btn-primary" onclick="moveDeck(1)">Next →</button>
+          </div>
+        </div>
+
+        <!-- RULE CARDS VIEW -->
+        <div id="deck-cards-grid" class="grid-2 hidden"></div>
+
+        <!-- QUICK CHEAT CHARTS VIEW (Directly from Guide Tables) -->
+        <div id="deck-charts-view" class="hidden">
+          <div style="margin-bottom:22px;">
+            <h3>1. Transition Categories Reference</h3>
+            <table class="ref-table">
+              <thead>
+                <tr><th>Continuers</th><th>Contradictors</th><th>Cause &amp; Effect</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>Add Info:</strong> also, and, furthermore, in addition, moreover<br>
+                    <strong>Give Example:</strong> for example, for instance, specifically<br>
+                    <strong>Define / Clarify:</strong> effectively, essentially, in other words, that is<br>
+                    <strong>Emphasis:</strong> in fact, indeed<br>
+                    <strong>Compare:</strong> likewise, similarly<br>
+                    <strong>Sequence:</strong> previously, subsequently, finally, while
+                  </td>
+                  <td>
+                    alternately, alternatively, although, though, but, conversely, despite / in spite of, even so, even though, however, in any case, in contrast, instead, meanwhile, nevertheless, nonetheless, on the contrary, on the other hand, otherwise, rather, regardless, still, whereas, while, yet
+                  </td>
+                  <td>
+                    <strong>With Cause:</strong> because, since, for<br><br>
+                    <strong>With Effect:</strong> accordingly, as a result, as such, consequently, hence, so, therefore, thus, to this end
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="margin-bottom:22px;">
+            <h3>2. Indefinite Pronouns Agreement Chart</h3>
+            <table class="ref-table">
+              <thead>
+                <tr><th>Always Singular (is / has / his or her)</th><th>Always Plural (are / have / they)</th><th>Depends on Noun (Both)</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>none, no one, nobody, nothing, any, anyone, anybody, anything, one, each, every, everyone, everybody, everything, someone, somebody, something, another, much, <strong>the number</strong>, either, neither</td>
+                  <td>few, both, several, many, others, <strong>a number</strong></td>
+                  <td>neither...nor, either...or (match nearest noun); more, most, some, all (match object of "of")</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <h3>3. Adjective Order Categories (OSASCOMP) &amp; Apostrophes</h3>
+            <div class="grid-2">
+              <div class="info-box">
+                <strong>Adjective Categories</strong>
+                <p><strong>O</strong>pinion &bull; <strong>S</strong>ize &bull; <strong>A</strong>ge &bull; <strong>S</strong>hape &bull; <strong>C</strong>olor &bull; <strong>O</strong>rigin &bull; <strong>M</strong>aterial &bull; <strong>P</strong>urpose.<br>Same category = comma (<em>green, lime</em>). Different categories = no comma (<em>old purple</em>). Never comma between adjective and noun.</p>
+              </div>
+              <div class="info-box">
+                <strong>Apostrophe Rules</strong>
+                <p>Possessive pronouns take <strong>NO</strong> apostrophe (<em>its, their, your, his, her</em>).<br>Contractions: <em>it's = it is</em>; <em>they're = they are</em>.<br>Nouns: singular (<em>scientist's</em>), regular plural (<em>scientists'</em>), irregular plural (<em>children's, sheep's</em>).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SAT GRAMMAR QUIZ ==================== -->
+    <section id="panel-quiz" class="panel">
+      <div id="quiz-menu-card" class="card">
+        <h2>SAT Grammar Contextual Practice &amp; Final Quiz</h2>
+        <p class="lead">Every item models Digital SAT Standard English Conventions and Expression of Ideas. Missed questions automatically route their underlying rule back into your <strong>Weak Rules</strong> deck.</p>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="info-box" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+            <div>
+              <strong>Option A: Targeted Weak-Rules Drill</strong>
+              <p>Automatically pulls SAT-style questions targeting the rules you flagged as <em>Need Practice</em> or <em>Shaky</em> (supplements to 8 questions if fewer are flagged).</p>
+            </div>
+            <button class="btn btn-primary" onclick="startQuiz('weak')">Start Weak-Rules Drill →</button>
+          </div>
+
+          <div class="info-box" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+            <div>
+              <strong>Option B: Complete 24-Question Interleaved SAT Quiz</strong>
+              <p>Covers all 4 grammar clusters (Transitions &amp; Synthesis, Punctuation, Tenses &amp; Agreement, Pronouns/Modifiers/Style) with category score breakdown and instant explanations.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-green" onclick="startQuiz('full')">Start Full 24-Question Quiz →</button>
+              <button class="btn btn-amber hidden" id="btn-retake-missed-menu" onclick="startQuiz('missed')">Retake Missed Only</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="quiz-active-card" class="card hidden">
+        <div class="bar-row" style="border-bottom:1px solid var(--border-soft); padding-bottom:10px;">
+          <strong id="quiz-counter">Question 1 of 24</strong>
+          <span class="pos-pill" id="quiz-cat-badge">Punctuation</span>
+        </div>
+
+        <div id="quiz-passage" class="mcq-passage"></div>
+        <div id="quiz-stem" style="font-weight:700; font-size:0.96rem; margin-bottom:14px;"></div>
+        <div id="quiz-options" class="mcq-options"></div>
+        <div id="quiz-feedback" class="feedback-box hidden" aria-live="polite"></div>
+
+        <div class="bar-row">
+          <span id="quiz-score-live" style="font-size:0.88rem; font-weight:700; color:var(--muted);">Score: 0 / 0</span>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm" onclick="exitQuizToMenu()">Exit Quiz</button>
+            <button class="btn btn-primary hidden" id="quiz-next-btn" onclick="nextQuizQuestion()">Next Question →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="quiz-results-card" class="card hidden">
+        <div class="score-banner">
+          <div style="font-size:0.84rem; text-transform:uppercase; letter-spacing:0.08em; font-weight:700;">Grammar Quiz Results</div>
+          <div class="score-num" id="res-score">0 / 24</div>
+          <div id="res-pct" style="font-size:1rem; opacity:0.92;">0% Accuracy</div>
+        </div>
+
+        <div class="grid-4" id="res-breakdown" style="margin-bottom:18px;"></div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
+          <button class="btn btn-primary" onclick="exitQuizToMenu()">Choose Another Quiz</button>
+          <button class="btn btn-amber hidden" id="res-retake-missed" onclick="startQuiz('missed')">Retake Missed Questions</button>
+          <button class="btn btn-green" onclick="switchTab('deck')">Drill Missed Rules in Active Recall</button>
+        </div>
+
+        <div id="res-missed-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+// ============================================================================
+// 26 CORE GRAMMAR RULES (Mapped directly from Grammar Study Guide.pdf)
+// ============================================================================
+const CLUSTERS = {
+  trans: "Transitions & Synthesis",
+  punct: "Punctuation & Boundaries",
+  verbs: "Tenses & Agreement",
+  style: "Pronouns, Modifiers & Style"
+};
+
+const RULES = [
+  // CLUSTER 1: TRANSITIONS & SYNTHESIS
+  {
+    id: "trans_cont", cat: "trans", title: "Continuers: Example vs. Define/Clarify",
+    checkPrompt: "When should you use 'Specifically' or 'For instance' instead of 'Essentially' or 'In other words'?",
+    rule: "Continuers extend the previous idea. 'Give Example' transitions (for example, for instance, specifically) give concrete cases, whereas 'Define and Clarify' transitions (effectively, essentially, in other words, that is) explain or redefine a term.",
+    trap: "Don't confuse clarifying a concept with giving a concrete example of it.",
+    good: "Schools should foster civic engagement. Essentially, they should require students to volunteer.",
+    bad: "Schools should foster civic engagement. Conversely, they should require students to volunteer."
+  },
+  {
+    id: "trans_cause", cat: "trans", title: "Cause vs. Effect Transitions",
+    checkPrompt: "Which transitions introduce the CAUSE (reason) versus the EFFECT (result)?",
+    rule: "Transitions like 'because,' 'since,' and 'for' attach to the cause, while 'therefore,' 'thus,' 'consequently,' 'hence,' 'accordingly,' and 'as a result' attach to the effect.",
+    trap: "Always verify which sentence caused the other—a reversed cause-and-effect choice is a classic SAT trap.",
+    good: "Hydrothermal vents receive zero sunlight. Consequently, organisms there rely on chemosynthesis.",
+    bad: "Hydrothermal vents receive zero sunlight. Because, organisms there rely on chemosynthesis."
+  },
+  {
+    id: "trans_contra", cat: "trans", title: "Contradictors & Nuance",
+    checkPrompt: "When a second sentence directly disproves a negative expectation in sentence 1, what transition fits?",
+    rule: "Contradictors (however, nevertheless, on the contrary, instead, conversely, yet, whereas) signal opposition or contrast. 'On the contrary' reverses a false assumption; 'nevertheless' means 'even so.'",
+    trap: "Check tone direction first: if sentences oppose each other, eliminate all continuers and cause/effect words immediately.",
+    good: "Critics predicted late returns would spike. On the contrary, book returns increased by 15%.",
+    bad: "Critics predicted late returns would spike. Moreover, book returns increased by 15%."
+  },
+  {
+    id: "synth_goal", cat: "trans", title: "Rhetorical Synthesis: Goal Keywords & Audience",
+    checkPrompt: "How does an answer for an UNFAMILIAR audience differ from one for a FAMILIAR audience?",
+    rule: "Focus on the exact key phrase right after the verb in the prompt (e.g., 'emphasize the variety of materials'). For an UNFAMILIAR audience, include explanatory context or a relative clause; for a FAMILIAR audience, omit basic background info. Check the notes only if stuck between two choices.",
+    trap: "An answer can be 100% factually true to the notes yet wrong if it ignores the stated audience or goal.",
+    good: "Unfamiliar audience: 'Designed by Iraqi-British architect Zaha Hadid, the center...' | Familiar: 'Zaha Hadid's center...'",
+    bad: "Explaining who a famous subject is when the prompt says the audience is already familiar with them."
+  },
+
+  // CLUSTER 2: PUNCTUATION & BOUNDARIES
+  {
+    id: "semi_ind", cat: "punct", title: "Semicolons Between Independent Clauses",
+    checkPrompt: "What must exist on BOTH sides of a standard semicolon?",
+    rule: "A semicolon connects two complete independent clauses—each side must contain its own subject and finite verb and be able to stand alone as a sentence.",
+    trap: "Never use a comma alone (comma splice) or 'and' without a comma to join two independent clauses.",
+    good: "A subseasonal forecast predicts weather weeks ahead; its range is shorter than a seasonal forecast.",
+    bad: "A subseasonal forecast predicts weather weeks ahead, its range is shorter than a seasonal forecast."
+  },
+  {
+    id: "semi_list", cat: "punct", title: "Semicolons in Complex Lists ('; and')",
+    checkPrompt: "What is the ONLY situation where '; and' is grammatically correct on the SAT?",
+    rule: "Use semicolons to separate items in a list when the list items themselves contain internal commas. Look at the group after '; and' to see how each list group is structured.",
+    trap: "If you see '; and' near the end of a list, match it with semicolons between the earlier major list groups.",
+    good: "Using natural debris, such as dried leaves; man-made trash, such as bags; and traditional glue, he creates masks.",
+    bad: "Using natural debris, such as dried leaves, man-made trash, such as bags; and traditional glue, he creates masks."
+  },
+  {
+    id: "semi_conj", cat: "punct", title: "Semicolons with Conjunctive Adverbs ('however;' vs '; however,')",
+    checkPrompt: "How do you decide whether the semicolon goes BEFORE or AFTER 'however'?",
+    rule: "Determine which clause 'however' logically belongs to. If it contrasts the middle sentence with the FIRST sentence, put 'however;' at the end of the middle sentence. If it introduces the LAST clause as a contrast, use '; however,'.",
+    trap: "Never surround 'however' with commas on both sides between two independent clauses—that creates a comma splice!",
+    good: "The assignment is due today. Most students haven't started, however; they will not finish on time.",
+    bad: "The assignment is due today. Most students haven't started, however, they will not finish on time."
+  },
+  {
+    id: "comma_dep_ind", cat: "punct", title: "Dependent & Independent Clause Commas",
+    checkPrompt: "When does an Independent + Dependent sentence take NO comma vs. a comma?",
+    rule: "1) Dependent, Independent = ALWAYS use a comma. 2) Independent + subordinating conjunction (because, although, while) + Dependent = NO comma. 3) Independent + relative clause = comma ONLY if non-essential (describing an already identified noun).",
+    trap: "Do not insert a comma before 'because' when it follows an independent clause.",
+    good: "Because it was raining, I took my umbrella. / I took my umbrella because it was raining.",
+    bad: "I took my umbrella, because it was raining."
+  },
+  {
+    id: "comma_intro", cat: "punct", title: "Commas After Introductory Words & Phrases",
+    checkPrompt: "How should introductory adverbs, prepositional phrases, or participial phrases be punctuated?",
+    rule: "Separate any introductory word or phrase (adverb, prepositional phrase, participial phrase, or conjunctive adverb) from the main clause with a comma.",
+    trap: "Don't place a semicolon or colon after an introductory phrase—it is not an independent clause.",
+    good: "In the beginning, they were amazed by the team's capabilities.",
+    bad: "In the beginning; they were amazed by the team's capabilities."
+  },
+  {
+    id: "comma_adj", cat: "punct", title: "Commas Between Adjectives (OSASCOMP)",
+    checkPrompt: "When do two consecutive adjectives need a comma between them—and when do they NOT?",
+    rule: "Separate consecutive adjectives with a comma ONLY if they belong to the SAME category (Opinion, Size, Age, Shape, Color, Origin, Material, Purpose). Different categories take NO comma. Never put a comma between an adjective and its noun.",
+    trap: "Check 'old purple bag' (Age + Color = no comma) vs. 'green, lime toy' (Color + Color = comma).",
+    good: "Excavators unearthed an ancient ceramic amphora. (Age + Material = no comma)",
+    bad: "Excavators unearthed an ancient, ceramic, amphora."
+  },
+  {
+    id: "non_ess_commas", cat: "punct", title: "Non-Essential Clauses & Phrases (Paired Commas)",
+    checkPrompt: "How do you test whether a middle clause or phrase requires paired commas?",
+    rule: "If removing a clause or phrase still leaves the noun clearly identified and the remaining sentence grammatically complete, enclose it with a comma before and a comma after (or comma + period at the end of a sentence).",
+    trap: "Essential clauses (like 'the building which is next to the pharmacy') cannot be removed without making the noun vague—no commas!",
+    good: "Green tea, which is popular across the region, offers many health benefits.",
+    bad: "Green tea, which is popular across the region offers many health benefits."
+  },
+  {
+    id: "dashes", cat: "punct", title: "Dashes: Non-Essential Pairs, Lists & Explanations",
+    checkPrompt: "Can you pair one em-dash with one comma around a non-essential phrase?",
+    rule: "NO—punctuation around a mid-sentence non-essential phrase must match (two dashes or two commas). A single dash can also function like a colon to introduce a list or an explanation.",
+    trap: "Mismatched pairs (comma...dash or dash...comma) are one of the highest-frequency SAT distractors.",
+    good: "The new regulation—designed to protect consumer privacy—takes effect next spring.",
+    bad: "The new regulation—designed to protect consumer privacy, takes effect next spring."
+  },
+  {
+    id: "names_titles", cat: "punct", title: "Commas with Names & Titles",
+    checkPrompt: "Why does 'her acquaintance Charles Babbage' take NO commas, while 'Charles Babbage, her acquaintance,' DOES?",
+    rule: "When a descriptive title comes BEFORE a name ('her acquaintance Charles Babbage'), the name is essential to identify *which* person—use NO commas. When the description comes AFTER the name ('Charles Babbage, her acquaintance,'), it is non-essential—use paired commas or dashes.",
+    trap: "Do not automatically surround every proper name with commas.",
+    good: "Ada Lovelace and her acquaintance Charles Babbage transformed computing.",
+    bad: "Ada Lovelace and her acquaintance, Charles Babbage, transformed computing."
+  },
+  {
+    id: "no_comma_prep_sv", cat: "punct", title: "No Single Comma Around Prepositions or Subject–Verb",
+    checkPrompt: "When is the ONLY time commas may appear between a subject and verb or around a preposition?",
+    rule: "Never use a single comma between a subject and its verb, or directly before/after a preposition. The ONLY exception is when a complete PAIR of commas sets off a non-essential interrupting phrase.",
+    trap: "Always check if a comma between subject and verb has a matching partner; a lone comma is always wrong.",
+    good: "Hummingbirds hover through remarkably precise wing rotations.",
+    bad: "Hummingbirds hover through, remarkably precise wing rotations."
+  },
+  {
+    id: "colons", cat: "punct", title: "Colon Completeness Rule",
+    checkPrompt: "What MUST come immediately before a colon?",
+    rule: "A colon introduces a list, example, explanation, or second independent clause—but ONLY after a grammatically complete independent clause. Never place a colon after a verb ('were:'), fragment, or 'such as:' / 'including:'.",
+    trap: "'The three colors she chose were: red, blue, and green' is WRONG because 'were' is not a complete clause.",
+    good: "The experiment failed for a simple reason: the samples were contaminated.",
+    bad: "The three colors she chose were: red, blue, and green."
+  },
+
+  // CLUSTER 3: TENSES & AGREEMENT
+  {
+    id: "tense_pres_perf", cat: "verbs", title: "Present Simple vs. Present Perfect",
+    checkPrompt: "When do you use Present Perfect ('has/have + past participle') instead of Simple Past?",
+    rule: "Use Present Simple for routines/facts ('Swimming excites me'), Present Progressive for right now, and Present Perfect ('has/have + PP') for an action that began in the past and continues into the present (clues: 'since,' 'ever since,' 'for decades').",
+    trap: "Don't use Simple Past when 'since [year]' connects the action to the present.",
+    good: "Founded in 1926, the network has recorded continuous tremor readings ever since.",
+    bad: "Founded in 1926, the network recorded continuous tremor readings ever since."
+  },
+  {
+    id: "tense_past_perf", cat: "verbs", title: "Past Perfect (Sequence of Two Past Actions)",
+    checkPrompt: "When two events happened in the past, which one gets 'had + past participle'?",
+    rule: "Past Perfect ('had + past participle') marks the OLDER of two past actions; Simple Past marks the newer past action. Clue words: 'by the time,' 'before,' 'already.'",
+    trap: "Simple Past is for a single finished past action; use Past Perfect only when sequencing an earlier past event before a later past event.",
+    good: "By the time cartographers arrived, Polynesian navigators had used star compasses for generations.",
+    bad: "By the time cartographers arrived, Polynesian navigators use star compasses for generations."
+  },
+  {
+    id: "tense_modals", cat: "verbs", title: "Would vs. Will & Would Have vs. Will Have",
+    checkPrompt: "What is the difference between 'would have' and 'will have'?",
+    rule: "'Will' states a definite future action; 'would' expresses a prediction, suggestion, or hypothetical. 'Would have' describes an action that could have happened in the past but did not; 'will have' describes a future action finished before another future point.",
+    trap: "Match 'will' with present-tense context and 'would' with past-tense/hypothetical context.",
+    good: "By next June, the team will have completed all three trials. (Future completion)",
+    bad: "By next June, the team would have completed all three trials."
+  },
+  {
+    id: "agr_crossout", cat: "verbs", title: "Subject–Verb Agreement: Crossing Out Distractors",
+    checkPrompt: "How do you locate the true subject when prepositional or descriptive phrases sit before the verb?",
+    rule: "Mentally cross out prepositional phrases ('of the woodpecker,' 'for the first pencils'), non-essential clauses (', which... ,'), and essential 'that' clauses before checking whether the true subject is singular or plural.",
+    trap: "The noun directly before the verb is often the object of a preposition—never the subject!",
+    good: "The feathers [of the black-backed woodpecker] have evolved to blend in with charred trees.",
+    bad: "The feathers of the black-backed woodpecker has evolved to blend in with charred trees."
+  },
+  {
+    id: "agr_special_subj", cat: "verbs", title: "Compound, Gerund & Clause Subjects",
+    checkPrompt: "Are gerund subjects ('Playing games') and 'That'-clause subjects singular or plural?",
+    rule: "Compound subjects joined by 'and' are PLURAL ('The trench and the deep sit...'). Gerund subjects ('Playing parlor games was...') and dependent-clause subjects ('That she became an expert was...') are ALWAYS SINGULAR.",
+    trap: "Ignore plural nouns tucked inside a gerund phrase (e.g., 'Designing solar sails requires...' — 'Designing' is singular!).",
+    good: "Designing lightweight solar sails requires close coordination.",
+    bad: "Designing lightweight solar sails require close coordination."
+  },
+  {
+    id: "agr_indef", cat: "verbs", title: "Indefinite Pronouns ('Each', 'The number' vs. 'A number')",
+    checkPrompt: "Which is singular and which is plural: 'The number of students' vs. 'A number of students'?",
+    rule: "'The number,' 'each,' 'every,' 'neither,' 'either,' 'one,' 'none,' and '-body/-one/-thing' words are SINGULAR. 'A number,' 'few,' 'both,' 'several,' 'many,' and 'others' are PLURAL.",
+    trap: "'Each of the instruments IS...' — cross out 'of the instruments' so 'each' stands alone.",
+    good: "Each of the instruments is calibrated to the same atomic clock standard.",
+    bad: "Each of the instruments are calibrated to the same atomic clock standard."
+  },
+
+  // CLUSTER 4: PRONOUNS, MODIFIERS & STYLE
+  {
+    id: "pron_cases_ambig", cat: "style", title: "Pronoun Agreement, Case & Resolving Ambiguity",
+    checkPrompt: "How must you fix a sentence like 'Mary and Anna are friends, and she is a doctor'?",
+    rule: "Use subject pronouns (I, he, she, they) as subjects and object pronouns (me, him, her, them) as objects. Match singular/plural antecedents strictly. If a pronoun could refer to two different people, replace the pronoun with the specific NOUN.",
+    trap: "Never leave an ambiguous 'she/he/they' when two same-gender nouns appear earlier in the sentence.",
+    good: "Maya Lin collaborated with Nadia Farouk on the study, and Farouk presented the final paper.",
+    bad: "Maya Lin collaborated with Nadia Farouk on the study, and she presented the final paper."
+  },
+  {
+    id: "pron_rel", cat: "style", title: "Relative Pronouns (who/which/where/when/whose)",
+    checkPrompt: "Which relative pronouns refer to people, things, time periods, and locations?",
+    rule: "'Who/whom' = people; 'which' = things; 'whose/that' = both people and things; 'when' = time periods; 'where' = physical locations (not books, ideas, or events—use 'in which' for non-physical contexts).",
+    trap: "Avoid using 'which' for people or 'where' for non-locations like 'a treaty where...'",
+    good: "She visited the coastal sanctuary where migratory cranes nest each autumn.",
+    bad: "She met the marine biologist which mapped the coral sanctuary."
+  },
+  {
+    id: "mod_placement", cat: "style", title: "Modifier Placement (Participial & Relative Clauses)",
+    checkPrompt: "In 'Stretching across the city, the efficiency of the tram...', what is wrong?",
+    rule: "Every introductory participial phrase or relative clause must be placed immediately NEXT to the exact noun it describes. Otherwise, it creates a dangling or misplaced modifier.",
+    trap: "In 'Stretching across the city, the efficiency...', 'efficiency' isn't stretching—the 'tram system' is!",
+    good: "Stretching across seven neighborhoods, Lisbon's historic tram network surprises tourists.",
+    bad: "Stretching across seven neighborhoods, the reliability of Lisbon's tram network surprises tourists."
+  },
+  {
+    id: "parallel", cat: "style", title: "Parallel Structure in Lists",
+    checkPrompt: "How do you complete a list starting with 'Changes in wind circulation, runoff from sewage, and ___'?",
+    rule: "Every item in a list or comparison must match the same grammatical structure (all nouns + prepositional phrases, all '-ing' gerunds, or all infinitives).",
+    trap: "Don't switch from noun phrases ('runoff from...') to a full clause ('they accumulate...') or infinitive ('to accumulate').",
+    good: "Shifts in ocean currents, runoff from coastal farms, and accumulation of plastic debris threaten reefs.",
+    bad: "Shifts in ocean currents, runoff from coastal farms, and to accumulate plastic debris threaten reefs."
+  },
+  {
+    id: "apost_indirect", cat: "style", title: "Apostrophes & Indirect Questions (No '?')",
+    checkPrompt: "1) Does 'its' take an apostrophe for possession? 2) Does 'He asked if I finished' take a question mark?",
+    rule: "1) Possessive pronouns (its, their, your, his, her) NEVER take an apostrophe ('it's' = it is). Use apostrophes only on nouns showing ownership (scientist's / scientists' / children's). 2) Indirect questions ('He asked whether/if...') are statements and end in a PERIOD, not a question mark.",
+    trap: "'Its'' is never a valid English word, and embedded questions ('asked whether...') never take a '?'.",
+    good: "The museum repaired its skylight. / She asked whether the reactor could sustain plasma for ten minutes.",
+    bad: "The museum repaired it's skylight. / She asked whether the reactor could sustain plasma for ten minutes?"
+  }
+];
+
+// ============================================================================
+// 24 SAT-STYLE CONTEXTUAL GRAMMAR QUESTIONS (Balanced Option Lengths)
+// ============================================================================
+const GRAMMAR_QUIZ = [
+  // TRANSITIONS & SYNTHESIS (Q1–Q4)
+  {
+    id: 1, cat: "trans", ruleId: "trans_cont",
+    passage: "Urban planners increasingly promote mixed-use zoning to reduce car dependency. _______ they design neighborhoods where residences, grocery stores, and offices share the same walkable city blocks.",
+    stem: "Which choice completes the text with the most logical transition?",
+    options: { A: "Specifically,", B: "Essentially,", C: "Conversely,", D: "Subsequently," },
+    answer: "B",
+    explanation: "The second sentence defines and explains what 'mixed-use zoning' means rather than citing one named city as an example, calling for a Define/Clarify transition ('Essentially,')."
+  },
+  {
+    id: 2, cat: "trans", ruleId: "trans_cause",
+    passage: "Deep-sea hydrothermal vents receive zero sunlight, making ordinary photosynthesis impossible in the abyssal zone. _______ microorganisms living near these vents rely on chemosynthesis to convert dissolved minerals into energy.",
+    stem: "Which choice completes the text with the most logical transition?",
+    options: { A: "Nevertheless,", B: "Consequently,", C: "Similarly,", D: "Meanwhile," },
+    answer: "B",
+    explanation: "The lack of sunlight directly causes organisms to rely on chemosynthesis, requiring an effect transition ('Consequently,')."
+  },
+  {
+    id: 3, cat: "trans", ruleId: "trans_contra",
+    passage: "When the municipal library eliminated overdue book fines, several council members warned that unreturned books would skyrocket. _______ annual circulation records showed that overdue returns actually dropped by fifteen percent.",
+    stem: "Which choice completes the text with the most logical transition?",
+    options: { A: "Furthermore,", B: "Therefore,", C: "On the contrary,", D: "For instance," },
+    answer: "C",
+    explanation: "The second sentence directly disproves the warning in the first sentence, making the contradictor 'On the contrary,' the exact fit."
+  },
+  {
+    id: 4, cat: "trans", ruleId: "synth_goal", singleCol: true,
+    passage: `While researching modern architecture, a student took the following notes:<ul>
+      <li>Zaha Hadid was an Iraqi-British architect who became the first woman to win the Pritzker Architecture Prize.</li>
+      <li>She designed the Heydar Aliyev Center in Baku, Azerbaijan, which opened in 2012.</li>
+      <li>The building is celebrated for its flowing, curved exterior that avoids sharp angles and rigid grids.</li></ul>`,
+    stem: "The student wants to introduce the Heydar Aliyev Center to an audience unfamiliar with Zaha Hadid. Which choice most effectively accomplishes this goal?",
+    options: {
+      A: "Designed by Iraqi-British architect Zaha Hadid, the Heydar Aliyev Center in Baku is celebrated for its flowing, curved exterior.",
+      B: "Zaha Hadid's Heydar Aliyev Center in Baku features an expansive concrete shell that avoids sharp angles and rigid grids.",
+      C: "Opened in 2012, the Heydar Aliyev Center won widespread acclaim for its innovative curves and continuous structural geometry.",
+      D: "Iraqi-British architect Zaha Hadid was the first woman to win the Pritzker Architecture Prize before designing major civic buildings."
+    },
+    answer: "A",
+    explanation: "Because the audience is unfamiliar with Zaha Hadid, Choice A introduces who she is ('Iraqi-British architect Zaha Hadid') AND describes the Heydar Aliyev Center. B assumes familiarity with Hadid, C omits her, and D omits the Center."
+  },
+
+  // PUNCTUATION & BOUNDARIES (Q5–Q14)
+  {
+    id: 5, cat: "punct", ruleId: "semi_ind",
+    passage: "A subseasonal weather model forecasts atmospheric shifts three to four weeks in _______ its projections cover a shorter window than seasonal forecasts, which predict trends months ahead.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "advance,", B: "advance", C: "advance;", D: "advance and" },
+    answer: "C",
+    explanation: "Both sides are complete independent clauses ('A subseasonal weather model forecasts...' and 'its projections cover...'). Only a semicolon correctly links them without a comma splice or run-on."
+  },
+  {
+    id: 6, cat: "punct", ruleId: "semi_list",
+    passage: "Incorporating coastal driftwood, such as weathered _______ discarded marine plastics, such as fishing nets; and natural mineral pigments, the sculptor builds monumental wall reliefs.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "cedar,", B: "cedar;", C: "cedar:", D: "cedar—" },
+    answer: "B",
+    explanation: "The '; and' before the final item signals a complex list whose items contain internal commas. Use a semicolon after 'cedar' to separate Group 1 ('coastal driftwood, such as weathered cedar') from Group 2 ('discarded marine plastics, such as fishing nets')."
+  },
+  {
+    id: 7, cat: "punct", ruleId: "semi_conj",
+    passage: "The museum planned to reopen its restored wing in April. Unexpected structural cracks delayed the _______ contractors now expect completion in October.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "renovation; however,", B: "renovation, however;", C: "renovation, however,", D: "renovation however," },
+    answer: "B",
+    explanation: "'However' contrasts the delay (clause 2) with the April plan (sentence 1), NOT with the October completion (clause 3). Therefore, 'however' belongs at the end of clause 2, followed by the semicolon before clause 3."
+  },
+  {
+    id: 8, cat: "punct", ruleId: "comma_dep_ind",
+    passage: "During our spring field survey in Jordan, we interviewed botanists studying a rare iris _______ grows exclusively on basalt ridges above nine hundred meters.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "species, which", B: "species; which", C: "species that", D: "species: that" },
+    answer: "C",
+    explanation: "The relative clause ('that grows exclusively on basalt ridges...') is essential to identify *which* rare iris species is meant, so no comma or separating punctuation should precede it."
+  },
+  {
+    id: 9, cat: "punct", ruleId: "comma_intro",
+    passage: "Following decades of archival detective _______ musicologists finally located the missing cello concerto tucked inside a private estate library in Vienna.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "work;", B: "work,", C: "work:", D: "work" },
+    answer: "B",
+    explanation: "'Following decades of archival detective work' is an introductory prepositional/participial phrase and must be separated from the main independent clause with a comma."
+  },
+  {
+    id: 10, cat: "punct", ruleId: "comma_adj",
+    passage: "Excavators working along the Mediterranean harbor unearthed an _______ amphora still tightly sealed with pine resin and beeswax.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "ancient, ceramic", B: "ancient ceramic", C: "ancient, ceramic,", D: "ancient ceramic," },
+    answer: "B",
+    explanation: "'Ancient' (Age) and 'ceramic' (Material) come from different OSASCOMP adjective categories, so no comma goes between them—and never place a comma between an adjective and the noun ('amphora')."
+  },
+  {
+    id: 11, cat: "punct", ruleId: "dashes",
+    passage: "Biologists tracking Arctic terns discovered that the _______ can log over forty thousand miles during a single annual round-trip migration.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: {
+      A: "birds—slender seabirds weighing barely four ounces—",
+      B: "birds, slender seabirds weighing barely four ounces—",
+      C: "birds—slender seabirds weighing barely four ounces,",
+      D: "birds, slender seabirds weighing barely four ounces"
+    },
+    answer: "A",
+    explanation: "The non-essential phrase ('slender seabirds weighing barely four ounces') interrupts the subject and verb and must be enclosed with matching punctuation on both sides—here, paired em-dashes."
+  },
+  {
+    id: 12, cat: "punct", ruleId: "names_titles",
+    passage: "In 1843, mathematician Ada Lovelace collaborated closely with her _______ to publish the earliest computer algorithm designed for a mechanical engine.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: {
+      A: "colleague, Charles Babbage,",
+      B: "colleague Charles Babbage",
+      C: "colleague, Charles Babbage",
+      D: "colleague—Charles Babbage—"
+    },
+    answer: "B",
+    explanation: "When a descriptive title ('her colleague') precedes a person's name ('Charles Babbage'), the name is essential information and takes no commas or dashes."
+  },
+  {
+    id: 13, cat: "punct", ruleId: "no_comma_prep_sv",
+    passage: "Using ultra-high-speed cameras, biologist Dr. Nadia Mansour documented how hummingbirds hover effortlessly _______ remarkably precise figure-eight wing rotations.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "through,", B: "through:", C: "through", D: "through—" },
+    answer: "C",
+    explanation: "Do not place punctuation directly after a preposition ('through') when it connects straight to its object ('remarkably precise figure-eight wing rotations')."
+  },
+  {
+    id: 14, cat: "punct", ruleId: "colons",
+    passage: "After testing six filtration membranes in the laboratory, the chemists reached a surprising _______ the least expensive cellulose filter outperformed every synthetic rival.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "conclusion:", B: "conclusion that:", C: "conclusion,", D: "conclusion; such as:" },
+    answer: "A",
+    explanation: "A colon properly follows a complete independent clause ('the chemists reached a surprising conclusion') to introduce the explanation. Never put a colon after 'that' or 'such as,' and a comma creates a comma splice."
+  },
+
+  // TENSES & AGREEMENT (Q15–Q19)
+  {
+    id: 15, cat: "verbs", ruleId: "tense_pres_perf",
+    passage: "Established in 1926, the international seismology network _______ continuous tremor readings across all seven continents ever since.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "had recorded", B: "has recorded", C: "recorded", D: "recording" },
+    answer: "B",
+    explanation: "The clue 'ever since' indicates an action that started in 1926 and continues into the present, requiring Present Perfect ('has recorded')."
+  },
+  {
+    id: 16, cat: "verbs", ruleId: "tense_past_perf",
+    passage: "By the time European cartographers sailed into the Pacific in the sixteenth century, Polynesian navigators _______ star compasses to cross thousands of miles of open ocean for generations.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "use", B: "will have used", C: "had used", D: "are using" },
+    answer: "C",
+    explanation: "Two past actions are sequenced: navigators using star compasses happened *before* cartographers 'sailed' ('By the time...'). The earlier past action requires Past Perfect ('had used')."
+  },
+  {
+    id: 17, cat: "verbs", ruleId: "agr_crossout",
+    passage: "The mineral composition of volcanic soils, which farmers across southern Italy prize for vineyards, _______ noticeably when exposed to heavy winter erosion.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "shift", B: "shifts", C: "are shifting", D: "have shifted" },
+    answer: "B",
+    explanation: "Cross out the prepositional phrase ('of volcanic soils') and the non-essential clause (', which farmers... vineyards,'). The singular subject 'composition' requires singular 'shifts.'"
+  },
+  {
+    id: 18, cat: "verbs", ruleId: "agr_special_subj",
+    passage: "Designing lightweight solar sails capable of withstanding intense cosmic radiation _______ close coordination between aerospace engineers and materials physicists.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "require", B: "requires", C: "have required", D: "were requiring" },
+    answer: "B",
+    explanation: "The subject is the gerund phrase 'Designing lightweight solar sails...' Gerund subjects are always singular, requiring 'requires.'"
+  },
+  {
+    id: 19, cat: "verbs", ruleId: "agr_indef",
+    passage: "Although twelve regional observatories submitted competing calibration proposals, each of the optical instruments _______ synchronized to the exact same atomic clock standard.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "are", B: "were", C: "is", D: "have been" },
+    answer: "C",
+    explanation: "Cross out 'of the optical instruments.' The indefinite pronoun 'each' is always singular, requiring 'is.'"
+  },
+
+  // PRONOUNS, MODIFIERS & STYLE (Q20–Q24)
+  {
+    id: 20, cat: "style", ruleId: "pron_cases_ambig",
+    passage: "Marine biologist Maya Lin collaborated with chemist Nadia Farouk on the two-year coral study, and _______ presented the final paper at the Geneva symposium.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "she", B: "her", C: "Farouk", D: "herself" },
+    answer: "C",
+    explanation: "Using 'she' is ambiguous because it could refer to either Maya Lin or Nadia Farouk. Replacing the ambiguous pronoun with the specific noun ('Farouk') makes the meaning unmistakable."
+  },
+  {
+    id: 21, cat: "style", ruleId: "mod_placement", singleCol: true,
+    passage: "Stretching across seven steep neighborhoods, _______ with quiet efficiency and century-old wooden carriages.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: {
+      A: "tourists are regularly surprised by Lisbon's historic tram network",
+      B: "the reliability of Lisbon's historic tram network surprises tourists",
+      C: "Lisbon's historic tram network regularly surprises tourists",
+      D: "daily commuters praise the reliability of Lisbon's tram network"
+    },
+    answer: "C",
+    explanation: "The opening modifier 'Stretching across seven steep neighborhoods' describes 'Lisbon's historic tram network'—not tourists, reliability, or commuters—so 'Lisbon's historic tram network' must appear immediately after the comma."
+  },
+  {
+    id: 22, cat: "style", ruleId: "parallel",
+    passage: "Marine ecologists warned that shifts in ocean currents, runoff from coastal farms, and _______ threaten fragile coral nurseries worldwide.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: {
+      A: "accumulating plastic debris",
+      B: "to accumulate plastic debris",
+      C: "accumulation of plastic debris",
+      D: "they accumulate plastic debris"
+    },
+    answer: "C",
+    explanation: "To preserve parallel structure with '[noun] + [prepositional phrase]' ('shifts in ocean currents,' 'runoff from coastal farms'), the third item must match: 'accumulation of plastic debris.'"
+  },
+  {
+    id: 23, cat: "style", ruleId: "apost_indirect",
+    passage: "Although the botanical museum repaired _______ leaking glass skylight before winter, curators warned that excess humidity had already warped several antique display frames.",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "it's", B: "its", C: "its'", D: "their" },
+    answer: "B",
+    explanation: "Possessive pronouns never take an apostrophe: 'its' refers back to the singular 'botanical museum.' ('It's' means 'it is,' 'its'' is not a word, and 'their' is plural.)"
+  },
+  {
+    id: 24, cat: "style", ruleId: "apost_indirect",
+    passage: "Following the keynote lecture on nuclear fusion, a physics student raised her hand and asked whether the prototype reactor could sustain plasma stability for more than ten _______",
+    stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    options: { A: "minutes?", B: "minutes.", C: "minutes;", D: "minutes," },
+    answer: "B",
+    explanation: "Indirect speech ('asked whether the prototype reactor could...') reports a question as a declarative statement, so the question mark must be replaced with a period."
+  }
+];
+
+const STUDY_PLAN = [
+  { id: "g1", day: "Session 1 (15 min) — Rapid Rule Triage", desc: "Blaze through all 26 grammar rules in Tab 2 using keyboard shortcuts. Flag anything you hesitate on into your Weak Rules deck." },
+  { id: "g2", day: "Session 2 (15 min) — Active Recall & Cheat Charts", desc: "Drill your flagged Weak Rules in Tab 3 until you can explain each rule out loud, and review the Transitions + Indefinite Pronoun cheat charts." },
+  { id: "g3", day: "Session 3 (15 min) — Targeted Weak-Rules Drill", desc: "Run Option A in Tab 4 to test your flagged rules in real SAT sentences. Re-drill any missed rule immediately." },
+  { id: "g4", day: "Session 4 (20 min) — Full 24-Question Interleaved SAT Quiz", desc: "Complete Option B in Tab 4 under exam focus (~18 minutes) and retake any missed items until you hit 90%+ accuracy." }
+];
+
+// ============================================================================
+// SAFE STORAGE & STATE (Uses dedicated key for future unified site dashboard)
+// ============================================================================
+const STORAGE_KEY = "sat_grammar_sprint_v1";
+
+let state = {
+  status: {},      // ruleId -> 'unknown' | 'fuzzy' | 'known'
+  planDone: {},    // planId -> boolean
+  missedQIds: []   // quiz question IDs missed on last run
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = Object.assign(state, JSON.parse(raw));
+  } catch (e) {}
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+let activeTab = "start";
+let triageView = "card";
+let untriagedQueue = [];
+let triageHistory = [];
+
+let deckView = "recall";
+let recallDeck = [];
+let recallIdx = 0;
+
+let quizMode = "full";
+let quizItems = [];
+let quizPos = 0;
+let quizScore = 0;
+let quizLog = [];
+let quizLocked = false;
+
+// ============================================================================
+// INIT & STATS
+// ============================================================================
+function init() {
+  loadState();
+  renderStudyPlan();
+  rebuildUntriagedQueue();
+  updateHeaderStats();
+  renderTriageCard();
+}
+
+function updateHeaderStats() {
+  let unk = 0, fuz = 0, kno = 0;
+  RULES.forEach(r => {
+    const s = state.status[r.id];
+    if (s === "unknown") unk++;
+    else if (s === "fuzzy") fuz++;
+    else if (s === "known") kno++;
+  });
+  const triaged = unk + fuz + kno;
+  const weak = unk + fuz;
+
+  document.getElementById("stat-triaged").textContent = `Triaged: ${triaged} / ${RULES.length}`;
+  document.getElementById("stat-deck").textContent = `My Weak Rules: ${weak}`;
+  document.getElementById("stat-known").textContent = `Mastered: ${kno}`;
+
+  document.getElementById("prog-known").style.width = `${(kno / RULES.length) * 100}%`;
+  document.getElementById("prog-study").style.width = `${(weak / RULES.length) * 100}%`;
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${tab}`));
+
+  if (tab === "triage") {
+    rebuildUntriagedQueue();
+    if (triageView === "card") renderTriageCard();
+    else renderScanList();
+  }
+  if (tab === "deck") refreshDeckViews();
+  if (tab === "quiz") {
+    document.getElementById("btn-retake-missed-menu").classList.toggle("hidden", state.missedQIds.length === 0);
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetAllProgress() {
+  if (!confirm("Reset all grammar triage tags, weak rules, and quiz progress?")) return;
+  state = { status: {}, planDone: {}, missedQIds: [] };
+  triageHistory = [];
+  saveState();
+  renderStudyPlan();
+  rebuildUntriagedQueue();
+  updateHeaderStats();
+  renderTriageCard();
+}
+
+// ============================================================================
+// STUDY PLAN
+// ============================================================================
+function renderStudyPlan() {
+  const ul = document.getElementById("study-plan-list");
+  ul.innerHTML = "";
+  STUDY_PLAN.forEach(item => {
+    const done = !!state.planDone[item.id];
+    const li = document.createElement("li");
+    li.className = "plan-item" + (done ? " done" : "");
+    li.innerHTML = `
+      <input type="checkbox" id="chk-${item.id}" ${done ? "checked" : ""}>
+      <label for="chk-${item.id}" style="cursor:pointer;">
+        <span class="plan-day">${item.day}</span>
+        <span class="plan-desc">${item.desc}</span>
+      </label>
+    `;
+    li.querySelector("input").addEventListener("change", e => {
+      state.planDone[item.id] = e.target.checked;
+      saveState();
+      renderStudyPlan();
+    });
+    ul.appendChild(li);
+  });
+}
+
+// ============================================================================
+// RAPID RULE TRIAGE
+// ============================================================================
+function setTriageView(view) {
+  triageView = view;
+  document.getElementById("triage-mode-card").classList.toggle("active", view === "card");
+  document.getElementById("triage-mode-list").classList.toggle("active", view === "list");
+  document.getElementById("triage-card-view").classList.toggle("hidden", view !== "card");
+  document.getElementById("triage-list-view").classList.toggle("hidden", view !== "list");
+
+  if (view === "card") { rebuildUntriagedQueue(); renderTriageCard(); }
+  else renderScanList();
+}
+
+function rebuildUntriagedQueue() {
+  untriagedQueue = RULES.filter(r => !state.status[r.id]);
+}
+
+function shuffleUntriaged() {
+  shuffleArray(untriagedQueue);
+  renderTriageCard();
+}
+
+function renderTriageCard() {
+  const rem = untriagedQueue.length;
+  document.getElementById("triage-remaining").textContent = `${rem} untriaged rule${rem === 1 ? "" : "s"} left`;
+  document.getElementById("triage-undo-btn").disabled = triageHistory.length === 0;
+
+  const doneEl = document.getElementById("triage-done-banner");
+  const stageEl = document.getElementById("triage-active-stage");
+
+  if (rem === 0) {
+    doneEl.classList.remove("hidden");
+    stageEl.classList.add("hidden");
+    const weak = RULES.filter(r => state.status[r.id] === "unknown" || state.status[r.id] === "fuzzy").length;
+    const known = RULES.filter(r => state.status[r.id] === "known").length;
+    document.getElementById("triage-done-summary").textContent =
+      `You marked ${known} rules as Mastered and queued ${weak} Weak Rules for targeted practice.`;
+    return;
+  }
+
+  doneEl.classList.add("hidden");
+  stageEl.classList.remove("hidden");
+
+  const r = untriagedQueue[0];
+  document.getElementById("tc-cat").textContent = CLUSTERS[r.cat];
+  document.getElementById("tc-title").textContent = r.title;
+  document.getElementById("tc-check").textContent = r.checkPrompt;
+
+  const peek = document.getElementById("tc-peek-box");
+  peek.classList.add("hidden");
+  peek.innerHTML = `
+    <p><strong>Rule:</strong> ${r.rule}</p>
+    <p class="ex-good"><strong>✓ Correct:</strong> ${r.good}</p>
+    <p class="ex-bad"><strong>✗ Watch Out:</strong> ${r.bad}</p>
+  `;
+  document.getElementById("tc-peek-btn").textContent = "👁 Peek Rule & Example (Space)";
+}
+
+function toggleTriagePeek() {
+  if (untriagedQueue.length === 0) return;
+  const box = document.getElementById("tc-peek-box");
+  const isHidden = box.classList.toggle("hidden");
+  document.getElementById("tc-peek-btn").textContent = isHidden ? "👁 Peek Rule & Example (Space)" : "Hide Rule (Space)";
+}
+
+function rateTriage(rating) {
+  if (untriagedQueue.length === 0) return;
+  const r = untriagedQueue.shift();
+  triageHistory.push({ rule: r, prev: state.status[r.id] || null });
+  state.status[r.id] = rating;
+  saveState();
+  updateHeaderStats();
+  renderTriageCard();
+}
+
+function undoTriage() {
+  if (triageHistory.length === 0) return;
+  const last = triageHistory.pop();
+  if (last.prev) state.status[last.rule.id] = last.prev;
+  else delete state.status[last.rule.id];
+  untriagedQueue.unshift(last.rule);
+  saveState();
+  updateHeaderStats();
+  renderTriageCard();
+}
+
+document.addEventListener("keydown", e => {
+  if (activeTab !== "triage" || triageView !== "card" || untriagedQueue.length === 0) return;
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+  if (e.key === "1" || e.key === "ArrowLeft") { e.preventDefault(); rateTriage("unknown"); }
+  else if (e.key === "2" || e.key === "ArrowDown") { e.preventDefault(); rateTriage("fuzzy"); }
+  else if (e.key === "3" || e.key === "ArrowRight") { e.preventDefault(); rateTriage("known"); }
+  else if (e.code === "Space") { e.preventDefault(); toggleTriagePeek(); }
+});
+
+// FULL GUIDE SCAN LIST
+function renderScanList() {
+  const q = document.getElementById("scan-search").value.trim().toLowerCase();
+  const cf = document.getElementById("scan-cat-filter").value;
+  const sf = document.getElementById("scan-status-filter").value;
+
+  const filtered = RULES.filter(r => {
+    if (cf !== "all" && r.cat !== cf) return false;
+    if (q && !r.title.toLowerCase().includes(q) && !r.rule.toLowerCase().includes(q)) return false;
+    const st = state.status[r.id];
+    if (sf === "untriaged" && st) return false;
+    if (sf === "deck" && st !== "unknown" && st !== "fuzzy") return false;
+    if (sf === "known" && st !== "known") return false;
+    return true;
+  });
+
+  const list = document.getElementById("scan-list");
+  if (filtered.length === 0) {
+    list.innerHTML = `<p style="text-align:center; padding:24px; color:var(--muted);">No rules match this filter.</p>`;
+    return;
+  }
+
+  list.innerHTML = "";
+  filtered.forEach(r => {
+    const st = state.status[r.id] || "";
+    const row = document.createElement("div");
+    row.className = "scan-row" + (st ? ` st-${st}` : "");
+    row.innerHTML = `
+      <div class="scan-info">
+        <span class="pos-pill" style="margin-bottom:4px;">${CLUSTERS[r.cat]}</span><br>
+        <strong>${r.title}</strong>
+        <p>${r.rule}</p>
+      </div>
+      <div class="scan-btns">
+        <button class="mini-st ${st === 'unknown' ? 'active-unk' : ''}" onclick="setRuleStatus('${r.id}','unknown')">Need Practice</button>
+        <button class="mini-st ${st === 'fuzzy' ? 'active-fuz' : ''}" onclick="setRuleStatus('${r.id}','fuzzy')">Shaky</button>
+        <button class="mini-st ${st === 'known' ? 'active-kno' : ''}" onclick="setRuleStatus('${r.id}','known')">Mastered ✓</button>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function setRuleStatus(ruleId, status) {
+  state.status[ruleId] = status;
+  saveState();
+  updateHeaderStats();
+  if (activeTab === "triage" && triageView === "list") renderScanList();
+  if (activeTab === "deck" && deckView === "cards") renderRuleCards();
+}
+
+// ============================================================================
+// TAB 3: STUDY CARDS, ACTIVE RECALL & CHEAT CHARTS
+// ============================================================================
+function setDeckView(view) {
+  deckView = view;
+  ["recall", "cards", "charts"].forEach(v => {
+    document.getElementById(`deck-view-${v}`).classList.toggle("active", v === view);
+  });
+  document.getElementById("deck-filter-row").classList.toggle("hidden", view === "charts");
+  document.getElementById("deck-shuffle-btn").classList.toggle("hidden", view !== "recall");
+  document.getElementById("deck-charts-view").classList.toggle("hidden", view !== "charts");
+  refreshDeckViews();
+}
+
+function getFilteredRules() {
+  const f = document.getElementById("deck-filter").value;
+  if (f === "deck") return RULES.filter(r => state.status[r.id] === "unknown" || state.status[r.id] === "fuzzy");
+  if (f === "all") return [...RULES];
+  return RULES.filter(r => r.cat === f);
+}
+
+function refreshDeckViews() {
+  if (deckView === "charts") {
+    document.getElementById("deck-empty").classList.add("hidden");
+    document.getElementById("deck-recall-stage").classList.add("hidden");
+    document.getElementById("deck-cards-grid").classList.add("hidden");
+    return;
+  }
+
+  recallDeck = getFilteredRules();
+  const isEmpty = recallDeck.length === 0;
+  document.getElementById("deck-empty").classList.toggle("hidden", !isEmpty);
+  document.getElementById("deck-recall-stage").classList.toggle("hidden", isEmpty || deckView !== "recall");
+  document.getElementById("deck-cards-grid").classList.toggle("hidden", isEmpty || deckView !== "cards");
+
+  if (isEmpty) return;
+
+  if (deckView === "recall") {
+    if (recallIdx >= recallDeck.length) recallIdx = 0;
+    renderDeckCard();
+  } else {
+    renderRuleCards();
+  }
+}
+
+function shuffleRecallDeck() {
+  shuffleArray(recallDeck);
+  recallIdx = 0;
+  renderDeckCard();
+}
+
+function renderDeckCard() {
+  const r = recallDeck[recallIdx];
+  const st = state.status[r.id] || "untriaged";
+  document.getElementById("deck-counter").textContent = `Card ${recallIdx + 1} of ${recallDeck.length}`;
+  document.getElementById("deck-status-tag").textContent =
+    st === "unknown" ? "Need Practice" : st === "fuzzy" ? "Shaky" : st === "known" ? "Mastered" : "Untriaged";
+
+  document.getElementById("fc-kicker").textContent = CLUSTERS[r.cat];
+  document.getElementById("fc-prompt").textContent = r.checkPrompt;
+  document.getElementById("fc-sub").innerHTML = `<strong>Spot the Error:</strong> <em>"${r.bad}"</em>`;
+
+  document.getElementById("fc-reveal-btn").classList.remove("hidden");
+  const ans = document.getElementById("fc-answer");
+  ans.classList.add("hidden");
+  ans.innerHTML = "";
+}
+
+function revealDeckCard() {
+  const r = recallDeck[recallIdx];
+  const ans = document.getElementById("fc-answer");
+  ans.innerHTML = `
+    <div style="font-size:1.08rem; font-weight:800; color:var(--navy); margin-bottom:6px;">${r.title}</div>
+    <p style="font-size:0.92rem; margin-bottom:8px;"><strong>Rule:</strong> ${r.rule}</p>
+    <div class="rule-trap" style="margin-bottom:8px;"><strong>SAT Trap:</strong> ${r.trap}</div>
+    <p class="ex-good"><strong>✓ Fixed:</strong> ${r.good}</p>
+  `;
+  ans.classList.remove("hidden");
+  document.getElementById("fc-reveal-btn").classList.add("hidden");
+}
+
+function moveDeck(delta) {
+  if (recallDeck.length === 0) return;
+  recallIdx = (recallIdx + delta + recallDeck.length) % recallDeck.length;
+  renderDeckCard();
+}
+
+function rateDeckCard(newStatus) {
+  if (recallDeck.length === 0) return;
+  const r = recallDeck[recallIdx];
+  state.status[r.id] = newStatus;
+  saveState();
+  updateHeaderStats();
+
+  const f = document.getElementById("deck-filter").value;
+  if (newStatus === "known" && f === "deck") {
+    recallDeck.splice(recallIdx, 1);
+    if (recallIdx >= recallDeck.length) recallIdx = 0;
+    refreshDeckViews();
+  } else {
+    moveDeck(1);
+  }
+}
+
+function renderRuleCards() {
+  const grid = document.getElementById("deck-cards-grid");
+  grid.innerHTML = "";
+  recallDeck.forEach(r => {
+    const st = state.status[r.id] || "";
+    const card = document.createElement("article");
+    card.className = "rule-card" + (st ? ` st-${st}` : "");
+    card.innerHTML = `
+      <div>
+        <span class="pos-pill" style="margin-bottom:6px;">${CLUSTERS[r.cat]}</span>
+        <h3 style="color:var(--navy); font-size:1.06rem; margin-bottom:6px;">${r.title}</h3>
+        <p style="font-size:0.9rem; margin-bottom:8px;">${r.rule}</p>
+        <div class="rule-trap"><strong>SAT Trap:</strong> ${r.trap}</div>
+        <p class="ex-good" style="font-size:0.88rem;"><strong>✓</strong> ${r.good}</p>
+        <p class="ex-bad" style="font-size:0.88rem;"><strong>✗</strong> ${r.bad}</p>
+      </div>
+      <div style="display:flex; gap:6px; padding-top:8px; border-top:1px solid var(--border-soft);">
+        <button class="mini-st ${st === 'unknown' ? 'active-unk' : ''}" style="flex:1;" onclick="setRuleStatus('${r.id}','unknown')">Need Practice</button>
+        <button class="mini-st ${st === 'fuzzy' ? 'active-fuz' : ''}" style="flex:1;" onclick="setRuleStatus('${r.id}','fuzzy')">Shaky</button>
+        <button class="mini-st ${st === 'known' ? 'active-kno' : ''}" style="flex:1;" onclick="setRuleStatus('${r.id}','known')">Mastered ✓</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ============================================================================
+// TAB 4: SAT GRAMMAR QUIZ ENGINE
+// ============================================================================
+function startQuiz(mode) {
+  quizMode = mode;
+  quizPos = 0;
+  quizScore = 0;
+  quizLog = [];
+  quizLocked = false;
+
+  if (mode === "weak") {
+    const weakIds = new Set(RULES.filter(r => state.status[r.id] === "unknown" || state.status[r.id] === "fuzzy").map(r => r.id));
+    let matched = GRAMMAR_QUIZ.filter(q => weakIds.has(q.ruleId));
+    if (matched.length < 8) {
+      const extras = GRAMMAR_QUIZ.filter(q => !matched.includes(q));
+      shuffleArray(extras);
+      matched = [...matched, ...extras.slice(0, 8 - matched.length)];
+    }
+    shuffleArray(matched);
+    quizItems = matched;
+  } else if (mode === "missed" && state.missedQIds.length > 0) {
+    quizItems = GRAMMAR_QUIZ.filter(q => state.missedQIds.includes(q.id));
+  } else {
+    quizItems = [...GRAMMAR_QUIZ];
+    shuffleArray(quizItems);
+  }
+
+  document.getElementById("quiz-menu-card").classList.add("hidden");
+  document.getElementById("quiz-results-card").classList.add("hidden");
+  document.getElementById("quiz-active-card").classList.remove("hidden");
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  quizLocked = false;
+  const q = quizItems[quizPos];
+
+  document.getElementById("quiz-counter").textContent = `Question ${quizPos + 1} of ${quizItems.length}`;
+  document.getElementById("quiz-cat-badge").textContent = CLUSTERS[q.cat];
+  document.getElementById("quiz-passage").innerHTML = q.passage;
+  document.getElementById("quiz-stem").textContent = q.stem;
+  document.getElementById("quiz-score-live").textContent = `Score: ${quizScore} / ${quizPos}`;
+
+  const fb = document.getElementById("quiz-feedback");
+  fb.className = "feedback-box hidden";
+  fb.innerHTML = "";
+
+  const nextBtn = document.getElementById("quiz-next-btn");
+  nextBtn.classList.add("hidden");
+  nextBtn.textContent = quizPos === quizItems.length - 1 ? "Finish & View Targeted Review →" : "Next Question →";
+
+  const optsEl = document.getElementById("quiz-options");
+  optsEl.className = "mcq-options" + (q.singleCol ? " single-col" : "");
+  optsEl.innerHTML = "";
+
+  Object.entries(q.options).forEach(([letter, text]) => {
+    const b = document.createElement("button");
+    b.className = "opt-btn";
+    b.innerHTML = `<span class="opt-badge">${letter}</span><span>${text}</span>`;
+    b.onclick = () => selectQuizAnswer(letter);
+    optsEl.appendChild(b);
+  });
+}
+
+function selectQuizAnswer(letter) {
+  if (quizLocked) return;
+  quizLocked = true;
+
+  const q = quizItems[quizPos];
+  const isRight = letter === q.answer;
+  const linkedRule = RULES.find(r => r.id === q.ruleId);
+
+  if (isRight) {
+    quizScore++;
+    if (!state.status[q.ruleId]) state.status[q.ruleId] = "known";
+  } else {
+    state.status[q.ruleId] = "unknown";
+  }
+
+  quizLog.push({ q, chosen: letter, isRight });
+  saveState();
+  updateHeaderStats();
+
+  const btns = document.querySelectorAll("#quiz-options .opt-btn");
+  const keys = Object.keys(q.options);
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    const k = keys[i];
+    if (k === q.answer) b.classList.add("correct");
+    else if (k === letter && !isRight) b.classList.add("wrong");
+  });
+
+  const fb = document.getElementById("quiz-feedback");
+  fb.className = `feedback-box ${isRight ? "correct" : "wrong"}`;
+  fb.innerHTML = `
+    <strong>${isRight ? "✓ Correct!" : `✗ Incorrect — Correct Answer: ${q.answer}. Rule "${linkedRule.title}" added to Weak Rules.`}</strong>
+    <p style="margin-top:4px;">${q.explanation}</p>
+  `;
+
+  document.getElementById("quiz-score-live").textContent = `Score: ${quizScore} / ${quizPos + 1}`;
+  document.getElementById("quiz-next-btn").classList.remove("hidden");
+}
+
+function nextQuizQuestion() {
+  if (quizPos < quizItems.length - 1) {
+    quizPos++;
+    renderQuizQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function finishQuiz() {
+  document.getElementById("quiz-active-card").classList.add("hidden");
+  document.getElementById("quiz-results-card").classList.remove("hidden");
+
+  const total = quizLog.length;
+  const pct = Math.round((quizScore / total) * 100);
+  document.getElementById("res-score").textContent = `${quizScore} / ${total}`;
+  document.getElementById("res-pct").textContent = `${pct}% Accuracy`;
+
+  const missed = quizLog.filter(x => !x.isRight);
+  state.missedQIds = missed.map(x => x.q.id);
+  saveState();
+  document.getElementById("res-retake-missed").classList.toggle("hidden", missed.length === 0);
+
+  // Category breakdown
+  const bdEl = document.getElementById("res-breakdown");
+  bdEl.innerHTML = "";
+  Object.entries(CLUSTERS).forEach(([catKey, catLabel]) => {
+    const cItems = quizLog.filter(x => x.q.cat === catKey);
+    if (cItems.length === 0) return;
+    const cRight = cItems.filter(x => x.isRight).length;
+    const div = document.createElement("div");
+    div.className = "info-box";
+    div.innerHTML = `<strong>${catLabel}</strong><p style="font-size:1.15rem; font-weight:800; color:var(--navy);">${cRight} / ${cItems.length}</p>`;
+    bdEl.appendChild(div);
+  });
+
+  // Missed review
+  const listEl = document.getElementById("res-missed-list");
+  if (missed.length === 0) {
+    listEl.innerHTML = `<div class="feedback-box correct"><strong>Perfect Score!</strong> Every tested grammar rule is sharp and ready for Saturday.</div>`;
+  } else {
+    let html = `<h3 style="color:var(--red-text); margin-bottom:10px;">Targeted Review: ${missed.length} Missed Question${missed.length === 1 ? "" : "s"}</h3>`;
+    missed.forEach(m => {
+      const rObj = RULES.find(r => r.id === m.q.ruleId);
+      html += `
+        <div class="missed-item">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+            <strong style="color:var(--navy);">Rule: ${rObj.title}</strong>
+            <span style="font-size:0.82rem; font-weight:700; color:var(--red-text);">You chose ${m.chosen} &bull; Correct: ${m.q.answer}</span>
+          </div>
+          <p style="font-size:0.9rem; margin-bottom:4px;"><strong>Explanation:</strong> ${m.q.explanation}</p>
+          <p style="font-size:0.86rem; color:var(--indigo);"><strong>Core Rule:</strong> ${rObj.rule}</p>
+        </div>
+      `;
+    });
+    listEl.innerHTML = html;
+  }
+}
+
+function exitQuizToMenu() {
+  document.getElementById("quiz-active-card").classList.add("hidden");
+  document.getElementById("quiz-results-card").classList.add("hidden");
+  document.getElementById("quiz-menu-card").classList.remove("hidden");
+  document.getElementById("btn-retake-missed-menu").classList.toggle("hidden", state.missedQIds.length === 0);
+}
+
+// ============================================================================
+// UTILITIES
+// ============================================================================
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+window.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

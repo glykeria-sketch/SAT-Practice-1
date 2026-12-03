@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAT Vocabulary Rapid Triage &amp; 4-Day Sprint (368 Words)</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --navy: #0f172a;
+      --indigo: #1e3a8a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --green-bg: #ecfdf5;
+      --green-border: #10b981;
+      --green-text: #065f46;
+      --red-bg: #fff1f2;
+      --red-border: #f43f5e;
+      --red-text: #9f1239;
+      --amber-bg: #fffbeb;
+      --amber-border: #f59e0b;
+      --amber-text: #92400e;
+      --radius: 12px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* HEADER */
+    .top-bar {
+      background: linear-gradient(135deg, var(--navy), var(--indigo));
+      color: #ffffff;
+      padding: 16px 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .top-inner { max-width: 1020px; margin: 0 auto; }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .brand h1 { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.86rem; color: #bfdbfe; margin-top: 2px; }
+
+    .stats-cluster { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .stat-pill.study { background: rgba(245, 158, 11, 0.24); border-color: rgba(251, 191, 36, 0.65); color: #fef3c7; }
+    .stat-pill.known { background: rgba(16, 185, 129, 0.24); border-color: rgba(52, 211, 153, 0.65); color: #d1fae5; }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .prog-known { height: 100%; background: #34d399; transition: width 0.25s ease; }
+    .prog-study { height: 100%; background: #fbbf24; transition: width 0.25s ease; }
+
+    /* MAIN NAV */
+    .main-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .nav-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      overflow-x: auto;
+      gap: 6px;
+      padding: 8px 12px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: 1.5px solid transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .nav-tab:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-tab.active { background: var(--accent-soft); border-color: #bfdbfe; color: var(--indigo); }
+
+    /* LAYOUT */
+    .container { max-width: 1020px; margin: 20px auto 48px auto; padding: 0 16px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    h2 { font-size: 1.32rem; color: var(--navy); margin-bottom: 8px; }
+    h3 { font-size: 1.04rem; color: var(--indigo); margin-bottom: 8px; }
+    p.lead { font-size: 0.98rem; color: var(--muted); margin-bottom: 16px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: all 0.14s;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--surface-alt); border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-green { background: #059669; border-color: #059669; color: #ffffff; }
+    .btn-green:hover:not(:disabled) { background: #047857; }
+    .btn-amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-text); }
+    .btn-amber:hover:not(:disabled) { background: #fef3c7; }
+    .btn-red { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+    .btn-red:hover:not(:disabled) { background: #ffe4e6; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    /* STUDY PLAN & INFO BOXES */
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 15px;
+    }
+
+    .info-box strong { display: block; color: var(--indigo); margin-bottom: 4px; }
+    .info-box p { font-size: 0.89rem; color: var(--muted); }
+
+    .plan-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .plan-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface-alt);
+    }
+
+    .plan-item.done { background: var(--green-bg); border-color: var(--green-border); }
+    .plan-item input { width: 19px; height: 19px; margin-top: 2px; accent-color: #059669; cursor: pointer; flex-shrink: 0; }
+    .plan-day { display: block; font-weight: 800; color: var(--indigo); font-size: 0.9rem; }
+    .plan-desc { font-size: 0.89rem; color: var(--text); }
+
+    /* TRIAGE CARD STAGE */
+    .sub-toggle {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .sub-toggle button {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .sub-toggle button.active { background: var(--navy); color: #ffffff; }
+
+    .triage-stage { max-width: 680px; margin: 0 auto; }
+
+    .triage-card {
+      border: 2px solid var(--indigo);
+      border-radius: 14px;
+      padding: 32px 24px;
+      text-align: center;
+      background: var(--surface);
+      margin-bottom: 16px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .triage-word { font-size: 2.2rem; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+    .pos-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .peek-box {
+      margin-top: 10px;
+      width: 100%;
+      text-align: left;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.94rem;
+    }
+
+    .triage-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) { .triage-actions { grid-template-columns: 1fr; } }
+
+    .triage-btn {
+      padding: 14px 12px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.1s;
+    }
+
+    .triage-btn:active { transform: scale(0.98); }
+    .triage-btn small { font-size: 0.74rem; font-weight: 600; opacity: 0.85; }
+    .triage-btn.btn-unk { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+    .triage-btn.btn-fuz { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-text); }
+    .triage-btn.btn-kno { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+
+    .kbd-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface-alt);
+      font-family: ui-monospace, monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    /* QUICK LIST SCAN */
+    .alpha-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .alpha-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .alpha-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+    .search-input {
+      padding: 9px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      width: 240px;
+      max-width: 100%;
+    }
+
+    .scan-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .scan-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      background: var(--surface);
+      flex-wrap: wrap;
+    }
+
+    .scan-row.st-known { background: #f6fef9; border-color: #a7f3d0; }
+    .scan-row.st-unknown { background: #fff8f8; border-color: #fecdd3; }
+    .scan-row.st-fuzzy { background: #fffdf4; border-color: #fde68a; }
+
+    .scan-info { flex: 1; min-width: 220px; }
+    .scan-info strong { font-size: 1rem; color: var(--navy); }
+    .scan-info span.def-txt { font-size: 0.86rem; color: var(--muted); display: block; }
+
+    .scan-btns { display: flex; gap: 5px; }
+    .mini-st {
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .mini-st.active-unk { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+    .mini-st.active-fuz { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-text); }
+    .mini-st.active-kno { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+
+    /* RECALL FLASHCARD */
+    .flashcard {
+      border: 2px solid var(--indigo);
+      border-radius: 14px;
+      padding: 26px 22px;
+      background: var(--surface);
+      text-align: center;
+      margin-bottom: 16px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .fc-kicker { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; color: var(--accent); }
+    .fc-prompt { font-size: 1.2rem; font-weight: 700; color: var(--navy); }
+    .fc-answer {
+      margin-top: 8px;
+      text-align: left;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 15px;
+    }
+
+    /* QUIZ / MCQ */
+    .mcq-passage {
+      font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+      font-size: 1.08rem;
+      line-height: 1.75;
+      background: var(--surface-alt);
+      border-left: 4px solid var(--accent);
+      padding: 16px 20px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 16px;
+      color: #1e293b;
+    }
+
+    .mcq-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) { .mcq-options { grid-template-columns: 1fr; } }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-btn.correct { border-color: var(--green-border); background: var(--green-bg); color: var(--green-text); }
+    .opt-btn.wrong { border-color: var(--red-border); background: var(--red-bg); color: var(--red-text); }
+
+    .opt-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct .opt-badge { background: var(--green-border); border-color: var(--green-border); color: #ffffff; }
+    .opt-btn.wrong .opt-badge { background: var(--red-border); border-color: var(--red-border); color: #ffffff; }
+
+    .feedback-box {
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      border: 1.5px solid transparent;
+      margin-bottom: 14px;
+    }
+
+    .feedback-box.correct { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+    .feedback-box.wrong { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+
+    .score-banner {
+      background: linear-gradient(135deg, var(--navy), var(--accent));
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .score-num { font-size: 2.6rem; font-weight: 800; line-height: 1.1; margin: 6px 0; }
+
+    .missed-item {
+      border: 1.5px solid var(--red-border);
+      background: var(--red-bg);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="top-inner">
+      <div class="top-row">
+        <div class="brand">
+          <h1>SAT Vocabulary Triage &amp; Rapid Sprint</h1>
+          <p>All 368 List Words &bull; Fast Personal Triage &bull; Adaptive Recall &amp; SAT Context Quiz</p>
+        </div>
+        <div class="stats-cluster">
+          <span class="stat-pill" id="stat-triaged">Triaged: 0 / 368</span>
+          <span class="stat-pill study" id="stat-deck">My Study Deck: 0</span>
+          <span class="stat-pill known" id="stat-known">Known / Mastered: 0</span>
+        </div>
+      </div>
+      <div class="progress-track" aria-label="Triage and mastery progress">
+        <div class="prog-known" id="prog-known" style="width:0%"></div>
+        <div class="prog-study" id="prog-study" style="width:0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION -->
+  <nav class="main-nav" aria-label="Lesson navigation">
+    <div class="nav-inner">
+      <button class="nav-tab active" data-tab="start" onclick="switchTab('start')">1. Intro &amp; Study Plan</button>
+      <button class="nav-tab" data-tab="triage" onclick="switchTab('triage')">2. Rapid Triage (368 Words)</button>
+      <button class="nav-tab" data-tab="deck" onclick="switchTab('deck')">3. My Study Deck (Active Recall)</button>
+      <button class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">4. Context Drills &amp; Final Quiz</button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ==================== TAB 1: INTRO & STUDY PLAN ==================== -->
+    <section id="panel-start" class="panel active">
+      <div class="card">
+        <h2>Triage First, Then Master Only What You Don't Know</h2>
+        <p class="lead">
+          Trying to memorize 368 words from A to Z four days before Saturday wastes energy on words you already own (like <em>calm</em>, <em>exact</em>, or <em>vital</em>). Instead, spend <strong>10–15 minutes in Rapid Triage</strong> to sort the full list into your personal unknowns, then focus all your retrieval practice and context quizzes exclusively on your custom deck.
+        </p>
+
+        <div class="grid-3" style="margin-bottom:18px;">
+          <div class="info-box">
+            <strong>Step 1: Rapid Triage (~12 min)</strong>
+            <p>Sort all 368 words into <em>Don't Know</em>, <em>Fuzzy</em>, or <em>Know It</em>. Be strict—if you pause more than 2 seconds, add it to your deck.</p>
+          </div>
+          <div class="info-box">
+            <strong>Step 2: Active Recall</strong>
+            <p>Drill your personal deck using definition-to-word and masked-sentence prompts until you move words to <em>Mastered</em>.</p>
+          </div>
+          <div class="info-box">
+            <strong>Step 3: Context Quizzes</strong>
+            <p>Test yourself with dynamic fill-in-the-blank quizzes generated from <em>your own deck</em> plus 16 full Digital SAT-style questions.</p>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-primary" onclick="switchTab('triage')">Launch Rapid Triage Mode →</button>
+          <button class="btn" onclick="switchTab('quiz')">Jump to SAT Context Quiz</button>
+          <button class="btn btn-sm btn-red" style="margin-left:auto;" onclick="resetAllProgress()">Reset All Progress</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4-Day Countdown Plan (Tuesday → Saturday)</h2>
+        <p class="lead">Check off each short, spaced block as you go. Short retrieval bursts over four days outperform cramming.</p>
+        <ul class="plan-list" id="study-plan-list"></ul>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: RAPID TRIAGE MODE ==================== -->
+    <section id="panel-triage" class="panel">
+      <div class="card">
+        <div class="bar-row">
+          <div>
+            <h2>Rapid Triage Mode</h2>
+            <p style="font-size:0.88rem; color:var(--muted);">Sort words quickly to build your custom Study Deck. Use Card Triage for speed or Quick List Scan to bulk-check by letter.</p>
+          </div>
+          <div class="sub-toggle" role="tablist">
+            <button id="triage-mode-card" class="active" onclick="setTriageView('card')">Rapid Card Triage</button>
+            <button id="triage-mode-list" onclick="setTriageView('list')">Quick List Scan (A–Z)</button>
+          </div>
+        </div>
+
+        <!-- CARD TRIAGE VIEW -->
+        <div id="triage-card-view">
+          <div class="triage-stage">
+            <div class="bar-row">
+              <span id="triage-remaining" style="font-size:0.88rem; font-weight:700; color:var(--muted);">368 untriaged words left</span>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm" id="triage-undo-btn" onclick="undoTriage()" disabled>↶ Undo Last</button>
+                <button class="btn btn-sm" onclick="shuffleUntriaged()">Shuffle Order</button>
+              </div>
+            </div>
+
+            <div id="triage-done-banner" class="hidden" style="text-align:center; padding:32px 20px; background:var(--green-bg); border:1.5px solid var(--green-border); border-radius:12px; color:var(--green-text); margin-bottom:14px;">
+              <h3 style="color:var(--green-text); font-size:1.2rem;">All 368 Words Triaged!</h3>
+              <p style="margin:8px 0 16px 0;" id="triage-done-summary"></p>
+              <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="switchTab('deck')">Start Drilling My Study Deck →</button>
+                <button class="btn" onclick="setTriageView('list')">Review List (A–Z)</button>
+              </div>
+            </div>
+
+            <div id="triage-active-stage">
+              <div class="triage-card">
+                <span class="pos-pill" id="tc-pos">v</span>
+                <div class="triage-word" id="tc-word">Abate</div>
+                <button class="btn btn-sm" id="tc-peek-btn" onclick="toggleTriagePeek()">👁 Peek Definition (Space)</button>
+                <div class="peek-box hidden" id="tc-peek-box" aria-live="polite"></div>
+              </div>
+
+              <div class="triage-actions">
+                <button class="triage-btn btn-unk" onclick="rateTriage('unknown')">
+                  <span>✗ Don't Know</span>
+                  <small>Add to Study Deck (1 / ←)</small>
+                </button>
+                <button class="triage-btn btn-fuz" onclick="rateTriage('fuzzy')">
+                  <span>~ Fuzzy / Unsure</span>
+                  <small>Add to Study Deck (2 / ↓)</small>
+                </button>
+                <button class="triage-btn btn-kno" onclick="rateTriage('known')">
+                  <span>✓ Know It Cold</span>
+                  <small>Skip for Now (3 / →)</small>
+                </button>
+              </div>
+
+              <div class="kbd-hint">
+                Keyboard shortcuts: <span class="kbd">1</span> or <span class="kbd">←</span> Don't Know &bull;
+                <span class="kbd">2</span> or <span class="kbd">↓</span> Fuzzy &bull;
+                <span class="kbd">3</span> or <span class="kbd">→</span> Know It &bull;
+                <span class="kbd">Space</span> Peek
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUICK LIST SCAN VIEW -->
+        <div id="triage-list-view" class="hidden">
+          <div class="bar-row">
+            <input type="search" id="scan-search" class="search-input" placeholder="Search word or definition..." oninput="renderScanList()">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <select id="scan-status-filter" class="search-input" style="width:auto;" onchange="renderScanList()">
+                <option value="all">Show: All Statuses</option>
+                <option value="untriaged">Untriaged Only</option>
+                <option value="deck">My Study Deck (Unknown + Fuzzy)</option>
+                <option value="known">Known / Mastered</option>
+              </select>
+              <button class="btn btn-sm btn-green" onclick="markVisibleKnown()">Mark Visible Untriaged as Known ✓</button>
+            </div>
+          </div>
+          <div class="alpha-bar" id="alpha-bar"></div>
+          <div class="scan-list" id="scan-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MY STUDY DECK (ACTIVE RECALL) ==================== -->
+    <section id="panel-deck" class="panel">
+      <div class="card">
+        <div class="bar-row">
+          <div>
+            <h2>Active Recall: My Study Deck</h2>
+            <p style="font-size:0.88rem; color:var(--muted);">Retrieve the exact word or meaning before flipping. Marking a word <strong>Mastered ✓</strong> clears it from your active deck.</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <select id="deck-filter" class="search-input" style="width:auto;" onchange="buildRecallDeck()">
+              <option value="deck">My Study Deck (Unknown + Fuzzy)</option>
+              <option value="unknown">Don't Know Only</option>
+              <option value="fuzzy">Fuzzy Only</option>
+              <option value="all">All 368 Words (Interleaved)</option>
+            </select>
+            <button class="btn btn-sm" id="recall-dir-btn" onclick="toggleRecallDir()">Mode: Clue → Word</button>
+            <button class="btn btn-sm" onclick="shuffleRecallDeck()">Shuffle</button>
+          </div>
+        </div>
+
+        <div id="deck-empty" class="hidden" style="text-align:center; padding:32px 18px; background:var(--amber-bg); border:1.5px solid var(--amber-border); border-radius:12px; color:var(--amber-text);">
+          <strong style="font-size:1.05rem;">No words in this filter yet!</strong>
+          <p style="margin:8px 0 14px 0; font-size:0.92rem;">Use <strong>Rapid Triage</strong> to flag unfamiliar words into your Study Deck, or switch the dropdown above to <strong>All 368 Words</strong>.</p>
+          <button class="btn btn-primary" onclick="switchTab('triage')">Go to Rapid Triage →</button>
+        </div>
+
+        <div id="deck-stage" class="triage-stage">
+          <div class="bar-row">
+            <span id="deck-counter" style="font-size:0.88rem; font-weight:700; color:var(--muted);">Card 1 of 10</span>
+            <span id="deck-status-tag" class="pos-pill">Unknown</span>
+          </div>
+
+          <div class="flashcard">
+            <div class="fc-kicker" id="fc-kicker">Retrieve the SAT Word</div>
+            <div class="fc-prompt" id="fc-prompt"></div>
+            <p id="fc-context-clue" style="font-family:Georgia, serif; font-style:italic; font-size:0.94rem; color:var(--muted);"></p>
+
+            <div id="fc-input-wrap" style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:6px;">
+              <input type="text" id="fc-guess" class="search-input" placeholder="Type guess (optional)" aria-label="Type your word guess">
+              <button class="btn btn-primary" id="fc-reveal-btn" onclick="revealDeckCard()">Check / Reveal</button>
+            </div>
+
+            <div id="fc-answer" class="fc-answer hidden" aria-live="polite"></div>
+          </div>
+
+          <div class="bar-row">
+            <button class="btn" onclick="moveDeck(-1)">← Previous</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-amber" onclick="rateDeckCard('fuzzy')">Keep Reviewing</button>
+              <button class="btn btn-green" onclick="rateDeckCard('known')">Mastered ✓</button>
+            </div>
+            <button class="btn btn-primary" onclick="moveDeck(1)">Next →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CONTEXT DRILLS & FINAL QUIZ ==================== -->
+    <section id="panel-quiz" class="panel">
+      <div id="quiz-menu-card" class="card">
+        <h2>Contextual Practice &amp; Final SAT Quiz</h2>
+        <p class="lead">Choose between a dynamic quiz built directly from <strong>your personal Study Deck</strong> or the <strong>16-Question Digital SAT Words-in-Context Challenge</strong>.</p>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="info-box" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+            <div>
+              <strong>Option A: Dynamic Custom Deck Quiz (10 Questions)</strong>
+              <p>Generates contextual fill-in-the-blank questions directly from the words you marked <em>Don't Know</em> or <em>Fuzzy</em> (falls back to random list words if your deck has fewer than 4 words), pairing each with same-part-of-speech distractors.</p>
+            </div>
+            <button class="btn btn-primary" onclick="startQuiz('custom')">Start Custom Deck Quiz →</button>
+          </div>
+
+          <div class="info-box" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+            <div>
+              <strong>Option B: SAT "Words in Context" Challenge (16 Questions)</strong>
+              <p>Original Digital SAT-style academic passages with nuanced contrast clues, plausible distractors, and full explanations of why each distractor fails.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-green" onclick="startQuiz('sat')">Start 16-Question SAT Quiz →</button>
+              <button class="btn btn-amber hidden" id="btn-retake-missed-menu" onclick="startQuiz('missed')">Retake Missed Only</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="quiz-active-card" class="card hidden">
+        <div class="bar-row" style="border-bottom:1px solid var(--border-soft); padding-bottom:10px;">
+          <strong id="quiz-counter">Question 1 of 10</strong>
+          <span class="pos-pill" id="quiz-mode-label">Custom Deck Quiz</span>
+        </div>
+
+        <div id="quiz-passage" class="mcq-passage"></div>
+        <div style="font-weight:700; font-size:0.96rem; margin-bottom:14px;" id="quiz-stem">Which choice completes the text with the most logical and precise word?</div>
+        <div id="quiz-options" class="mcq-options"></div>
+        <div id="quiz-feedback" class="feedback-box hidden" aria-live="polite"></div>
+
+        <div class="bar-row">
+          <span id="quiz-score-live" style="font-size:0.88rem; font-weight:700; color:var(--muted);">Score: 0 / 0</span>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm" onclick="exitQuizToMenu()">Exit Quiz</button>
+            <button class="btn btn-primary hidden" id="quiz-next-btn" onclick="nextQuizQuestion()">Next Question →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="quiz-results-card" class="card hidden">
+        <div class="score-banner">
+          <div style="font-size:0.84rem; text-transform:uppercase; letter-spacing:0.08em; font-weight:700;" id="res-label">Quiz Complete</div>
+          <div class="score-num" id="res-score">0 / 10</div>
+          <div id="res-pct" style="font-size:1rem; opacity:0.92;">0% Accuracy</div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
+          <button class="btn btn-primary" onclick="exitQuizToMenu()">Choose Another Quiz</button>
+          <button class="btn btn-amber hidden" id="res-retake-missed" onclick="startQuiz('missed')">Retake Missed Questions</button>
+          <button class="btn btn-green" onclick="switchTab('deck')">Drill Missed Words in My Study Deck</button>
+        </div>
+
+        <div id="res-missed-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+// ============================================================================
+// FULL 368-WORD SAT DATABASE (Parsed from sat_word_list.pdf, deduplicated)
+// Format: Word|pos|definition|example
+// ============================================================================
+const RAW_WORDS = `
+Abate|v|to reduce in amount, degree, or severity|The headache abated after taking medicine.
+Abhor|v|to hate or detest|She abhors cruelty to animals.
+Abstain|v|to refrain or hold back voluntarily|He abstained from smoking.
+Accretion|n|a gradual buildup or growth by addition|An accretion of dust covered the furniture.
+Acerbic|adj|sharp, biting, or caustic in tone|She made an acerbic retort.
+Acquire|v|to gain possession of|He acquired a taste for opera.
+Acumen|n|keen insight or judgment|She has excellent business acumen.
+Adhere|v|to stick fast or cleave|The stamp adhered to the envelope.
+Admonish|v|to caution or advise against|The teacher admonished the students not to be late.
+Affable|adj|friendly, good-natured, and easy to talk to|He had an affable manner that made everyone comfortable.
+Aesthetic|adj|relating to beauty or good taste|She appreciated modernist aesthetics in art.
+Alleviate|v|to relieve or make more bearable|Medication helped alleviate her pain.
+Amiable|adj|friendly and good-natured|His amiable personality drew people to him.
+Ample|adj|more than sufficient in size or scope|We had ample time to finish the test.
+Analogous|adj|similar or comparable in certain respects|This process is analogous to how a cell works.
+Anomaly|n|something that deviates from the norm|Finding the artifact was an archaeological anomaly.
+Antipathy|n|a deep dislike or aversion|He had an antipathy for crowds.
+Arbitrary|adj|chosen at random, without reason|It seemed an arbitrary decision, without rationale.
+Arrogant|adj|having an exaggerated sense of self-importance|The arrogant dictator ignored the people's needs.
+Aspire|v|to strive for or have ambition to achieve a goal|She aspired to become an engineer.
+Aversion|n|a strong feeling of dislike, distaste, or hostility|He had an aversion to spinach since childhood.
+Banal|adj|lacking originality, freshness, or novelty|The movie's banal plot was forgettable.
+Belittle|v|to make someone or something seem unimportant|The bullies belittled the shy student.
+Belligerent|adj|hostile, aggressive, or pugnacious|The belligerent gang was known for fighting.
+Benevolent|adj|characterized by or expressing goodwill|He made a benevolent donation to the animal shelter.
+Bolster|v|to give vital support, reinforce, or strengthen|Extra tutoring helped bolster the struggling math student's skills.
+Bombastic|adj|high-sounding but with little meaning; inflated or pretentious language|The politician's bombastic rhetoric failed to impress voters.
+Boon|n|a blessing, timely benefit, or assistance|Winning the scholarship was a boon that enabled her to attend college.
+Brevity|n|concise expression without wasted words|Brevity is essential in a 30-second commercial.
+Brusque|adj|abrupt or offhand in speech or manner; rudely concise|My request was met with a brusque refusal.
+Byzantine|adj|very complicated or intricate|The byzantine tax codes were impossible to decipher.
+Callous|adj|showing little sympathy for others; insensitive|He acted in a callous way toward those less fortunate.
+Calm|adj|free from agitation, disturbance, or tumult; absent of wind|The calm lake reflected the serene sky.
+Candor|n|honesty, frankness, or sincere expression|I appreciated her candor and straightforward advice.
+Capricious|adj|characterized by or subject to whim; impulsive; unpredictable|My capricious toddler was happy one minute, fussy the next.
+Castigate|v|to punish or criticize severely|The boss castigated the employee for repeated mistakes.
+Censure|v|to blame or condemn formally|The senator was censured for unethical conduct.
+Character|n|moral qualities distinctive to an individual; integrity and values|She is known for her outstanding character and ethics.
+Circumspect|adj|cautious or prudent, especially in speech or action|We were circumspect in sharing details until we understood the risks involved.
+Coarse|adj|rough, harsh, or uneven in texture; lacking refinement or elegance|His coarse language was inappropriate at the dignified ceremony.
+Complex|adj|composed of interconnected or complicated parts|The complex machine required an experienced mechanic.
+Concise|adj|expressing much in few words|She wrote a concise summary of the research findings.
+Conform|v|to act in accordance with rules, standards, or customs|She refused to conform by wearing the uniform.
+Conscientious|adj|guided by or in accordance with conscience or sense of right; governed by principle|They made a conscientious decision after much deliberation.
+Constant|adj|remaining unchanged or fixed; showing loyalty or faithfulness|Water's boiling point is a physical constant.
+Contemplate|v|to consider thoughtfully|She contemplated all possible outcomes before deciding.
+Contribute|v|to give or supply along with others|We all contributed food to the potluck dinner.
+Dearth|n|scarcity or lack|There is a dearth of jobs in this struggling economy.
+Defiant|adj|boldly resistant to authority or any opposing force|The defiant protestors refused to disperse.
+Delicate|adj|fragile, frail, or vulnerable; requiring gentle handling|The delicate crystal shattered when dropped.
+Demonstrate|v|to establish or prove by example; clear explanation|The experiment demonstrated the laws of physics.
+Deride|v|to ridicule, mock, or scornfully laugh at|The bullies derided the shy student's stutter.
+Desolate|adj|depressing, bleak, lifeless; barren|The remote desert island was completely desolate.
+Detach|v|to separate or disengage from association|He detached the document from the email before forwarding.
+Diligent|adj|characterized by steady, earnest, and energetic application|The diligent student made sure to study every day.
+Disclose|v|to make known, reveal, or uncover|The CEO disclosed the company's financial problems.
+Dismal|adj|causing gloom or depression|The dismal weather matched her sad mood.
+Disperse|v|to spread or scatter widely|The police dispersed the rowdy crowd that gathered in the park.
+Dubious|adj|doubtful or suspect; of uncertain quality or outcome|She had dubious qualifications for the job.
+Dull|adj|boring, monotonous, lacking sharpness|The dull lecture soon put me to sleep.
+Eclectic|adj|deriving ideas or style from a diverse range of sources|Their home decor had an eclectic mix of modern and antique.
+Edify|v|to instruct, improve, or enlighten|The book was both entertaining and edifying.
+Egalitarian|adj|relating to or believing in equality for all people|He advocated an egalitarian society.
+Elicit|v|to draw forth or bring out|Skillful questioning elicited her eyewitness account.
+Eminent|adj|prominent, distinguished, or noteworthy|The eminent scholar was awarded the Nobel Prize.
+Empathy|n|the ability to understand another's perspective, feelings, or difficulties|She showed genuine empathy for the grieving widow.
+Enigma|n|something or someone puzzling, mysterious, or difficult to understand|The coded message was an enigma they couldn't decipher.
+Equivocal|adj|open to more than one interpretation; purposefully vague or ambiguous|His equivocal instructions left me confused about what to do.
+Evoke|v|to summon or call forth|Childhood photos evoked strong memories from long ago.
+Exact|adj|precise, accurate, or correct in every detail|Could you give me the exact amount needed?
+Expedient|adj|suitable for achieving a particular end; pragmatically useful|In a crisis, quick action may be more expedient than detailed planning.
+Explicit|adj|clearly and directly stated, leaving no room for confusion|The teacher was explicit that assignments must be turned in on time.
+Extol|v|to praise highly or glorify|The eulogy extolled the deceased's virtues and accomplishments.
+Extricate|v|to free or release from a difficult situation or entanglement|Firefighters extricated the injured driver from the mangled car.
+Facilitate|v|to make easier or help bring about|The mediator helped facilitate an agreement.
+Fathom|v|to understand something thoroughly|I couldn't fathom his reason for quitting without notice.
+Fatuous|adj|silly, foolish, smugly ignorant|He made fatuous arguments that revealed little understanding of the issue.
+Feckless|adj|weak, ineffective, incompetent; irresponsible|His feckless leadership led the company to ruin.
+Fervor|n|great warmth and intensity of feeling|She spoke with fervor about her political beliefs.
+Fickle|adj|frequently changing, erratic|His fickle behavior left her confused.
+Flagrant|adj|glaringly bad or offensive|The referee called a flagrant foul during the final minute of the game.
+Flimsy|adj|thin and easily bent or damaged; lacking plausibility|She offered a flimsy excuse for missing class.
+Flout|v|to openly disregard rules or conventions|She flouted the school dress code with her outfit.
+Frugal|adj|practicing or reflecting economy in use of resources; cost-efficient|They lived a frugal lifestyle and saved money where they could.
+Garrulous|adj|excessively talkative, especially about trivial matters|My garrulous neighbor loved chatting over the fence each morning.
+Germane|adj|relevant and appropriate for the subject at hand|His rambling anecdote was not germane to the discussion.
+Grave|adj|serious; requiring careful consideration|The doctor had a grave expression when giving the prognosis.
+Gregarious|adj|sociable, seeking and enjoying the company of others|Humans are naturally gregarious and form bonds through social contact.
+Gross|adj|blatant, outrageous, or unambiguous; lacking refinement or dignity|His gross exaggerations undermined his credibility.
+Guile|n|cunning, deceitful shrewdness or treachery|She betrayed her friend out of pure guile.
+Gullible|adj|easily persuaded to believe something; naive, credulous|The scammer took advantage of gullible people.
+Haughty|adj|arrogantly superior, disdainful, looking down on others|The haughty queen barely acknowledged the peasants.
+Hesitate|v|to pause in uncertainty or have difficulty choosing|She hesitated before exiting the stage, nerves getting the best of her.
+Hinder|v|to hamper, obstruct, or delay|The snowstorm will likely hinder travel plans.
+Hostile|adj|having or showing ill will, animosity, or opposition|The hostile crowd shouted angrily at the politician.
+Hyperbole|n|exaggerated statements or claims not meant to be taken literally|Saying he was starving was hyperbole; he just wanted a snack.
+Iconoclast|n|one who attacks or undermines traditional conventions or institutions|The rebel was an iconoclast who challenged the status quo.
+Idolize|v|to worship or admire intensely and often excessively|Young fans often idolize celebrities and pop stars.
+Illuminate|v|to supply or brighten with light; enlighten|His lecture helped illuminate and explain Plato's philosophy.
+Illusion|n|something that deceives or misleads intellectually|The magician created illusions that seemed to defy physics.
+Illustrate|v|to clarify or explain through use of examples, analogies, or pictures|The textbook illustrations made the topic clearer.
+Immutable|adj|unchanging; unable to be changed or transformed|The laws of mathematics are immutable, fixed pillars of logic.
+Impartial|adj|treating all sides equally; unbiased, objective|As a judge, she prided herself on being impartial.
+Impede|v|to interfere with, slow the progress of, or obstruct|The fallen tree impeded traffic for hours.
+Impending|adj|about to happen, imminent, approaching|We prepared for the impending storm.
+Implicit|adj|implied but not expressly stated|There was an implicit threat that loomed without being uttered.
+Impulsive|adj|acting on sudden desires or whims; prone to act on instinct rather than thought|Buying the expensive luxury car was an impulsive decision she later regretted.
+Inadvertent|adj|unintentional; accidental|His insult was inadvertent; he didn't realize his remark would offend.
+Incisive|adj|showing keen discernment, sharpness of mind|Her incisive critiques greatly improved the manuscript.
+Incoherent|adj|lacking logical or meaningful connection; disjointed; scrambled|His incoherent ramblings made little sense to the rest of us.
+Incongruous|adj|inconsistent; not harmonious|The bright pink couch was incongruous with the room's subdued color scheme.
+Incorrigible|adj|incapable of being corrected or reformed|The incorrigible bully would not change his ways despite intervention.
+Incredulous|adj|unable or unwilling to believe something|She was incredulous that she won the lottery against such odds.
+Indelible|adj|making marks that cannot be erased, washed away, or removed|Childhood memories of summers at the lake were indelible, never fading with time.
+Indifference|n|lack of interest, concern, or sympathy|His indifference towards her was obvious by his disengaged manner.
+Indignant|adj|angrily offended due to perceived unfair treatment|I was indignant after being accused without cause.
+Indisputable|adj|impossible to question or doubt; unquestionable|The evidence was indisputable that he was guilty of the crime.
+Inert|adj|lacking power to move, lifeless, inactive|The car remained inert after the battery died.
+Inevitable|adj|impossible to avoid; certain to eventually happen|Change is an inevitable part of growing older.
+Innocuous|adj|harmless, causing no damage or offense|The comments in her speech were innocuous enough not to provoke much reaction.
+Insidious|adj|stealthily and harmfully treacherous or deceitful|The condition can be an insidious disease, quietly spreading before detection.
+Integrity|n|firm adherence to moral principles; honesty, incorruptibility|Known for his integrity, they trusted he would do what was right.
+Intense|adj|possessing or displaying great concentration, zeal, or feeling|She spoke with intense passion that swayed the crowd.
+Intermittent|adj|occurring at irregular intervals; on and off; starting and stopping|The intermittent windshield wipers cleared the rain from the glass.
+Intrinsic|adj|belonging naturally to someone or something; innate, inherent|Learning is an intrinsic reward of teaching.
+Intuition|n|immediate insight or understanding without conscious reasoning|He relied on intuition to make split-second decisions under pressure.
+Inundate|v|to overwhelm as if with a flood|My desk was inundated with paperwork.
+Inventive|adj|imaginative, creative, able to solve problems uniquely|Her inventive recipes were a big hit on her cooking blog.
+Inverted|adj|turned inside out or upside down; reversed in position or order|The plane flew upside down in an inverted loop.
+Irrelevant|adj|not applicable or related to the subject at hand|His rambling story was irrelevant to the topic being discussed.
+Irreverent|adj|showing lack of due respect or veneration|The student's irreverent remarks during assembly earned him a detention.
+Judicious|adj|showing sound judgment; wise and prudent|After judicious thought, she made the right choice.
+Keen|adj|eagerly enthusiastic; intensely sensitive or perceptive|He had a keen interest in astronomy and could name many constellations.
+Kinetic|adj|relating to or resulting from motion; dynamic|Kinetic energy increases rapidly as the roller coaster plunges down the track.
+Knowledgeable|adj|possessing expertise or extensive information|My attorney is very knowledgeable about tax law.
+Laconic|adj|using few words; terse, succinct|His laconic reply gave little information.
+Lament|v|to mourn or express grief over, usually due to loss|She lamented over a faded photo from her childhood.
+Languid|adj|lacking energy, vitality, or strength; lazy and relaxed|Moving with languid grace, the cat stretched in a patch of sunlight.
+Lucid|adj|clear, easy to perceive or understand; expressing oneself intelligibly|After a good night's rest, she awoke feeling lucid and refreshed.
+Magnanimous|adj|kind, forgiving, noble in spirit; extraordinarily generous|The magnanimous victor helped his opponent to his feet.
+Malicious|adj|intentionally harmful, spiteful, or evil|He spread malicious gossip solely to damage his rival's reputation.
+Malleable|adj|capable of being shaped or formed; adaptable, moldable|Gold is an extremely malleable metal that can be hammered into thin sheets.
+Manifest|v|to show or demonstrate something clearly; to reveal or display|Her sadness over the breakup was manifest on her tear-streaked face.
+Meticulous|adj|characterized by great attention to detail; very careful and precise|The meticulous craftsman produced flawless work.
+Misconstrue|v|to interpret something erroneously; take in a wrong sense|She misconstrued the honking horn to be meant as an insult.
+Modest|adj|humble, unassuming, not boastful; moderate in size or amount|She had a modest upbringing but achieved wild success.
+Mundane|adj|ordinary, everyday, unexciting; routine|Paying bills and cleaning are mundane household chores.
+Nebulous|adj|vague, cloudy, lacking clearly defined form|The future was nebulous, and no one knew exactly what to expect.
+Notoriety|n|the condition of being famous or well-known, typically for negative reasons|The criminal loved the notoriety that came with his heists.
+Novel|adj|refreshingly new or different|The novel gadget seemed like something from the distant future.
+Nuance|n|a subtle difference or distinction in expression or meaning|There were subtle nuances in meaning between those two words that most people missed.
+Oblivious|adj|unaware; unconscious; not noticing surroundings|She was oblivious to the gossip swirling around her as she hummed a happy tune.
+Obsolete|adj|no longer used, out of date|Replaced by email, fax machines are now obsolete.
+Obstinate|adj|stubbornly adhering to an attitude, opinion, or course of action|Despite repeated warnings, he was obstinate about changing his risky ways.
+Ominous|adj|threatening or foreshadowing evil, misfortune, or trouble|Dark clouds loomed ominously on the horizon before the violent storm struck.
+Onerous|adj|involving heavy effort, burden, or hardship|The onerous chore of clearing the snowy driveway took several grueling hours.
+Opaque|adj|not transparent; impenetrable by light; hard to see through or understand|Heavy fog made driving conditions opaque, obscuring all visibility.
+Opulent|adj|characterized by extravagant luxury and sumptuousness|The opulent mansion had every expensive amenity imaginable.
+Ostracize|v|to exclude or banish from a group or society|The clique ostracized the new student, ignoring and shunning her.
+Overt|adj|done or shown openly, plainly apparent; not hidden|His overt stare made his interest obvious.
+Palliate|v|to lessen the severity of; moderate without curing|His medication helped palliate, but not eliminate, his chronic pain.
+Paltry|adj|insignificant or inadequate; meager|The paltry sum barely covered expenses.
+Paradox|n|a statement seeming to contradict itself that may nonetheless be true|The phrase "less is more" seems like a paradox, yet it contains real truth.
+Pensive|adj|deeply, seriously thoughtful; lost in thought|She grew pensive and withdrew into silent contemplation.
+Perceive|v|to become aware of through the senses|I faintly perceived the floral scent through the strong odor of coffee.
+Perfunctory|adj|routine, mechanical, done without care or enthusiasm|His perfunctory handshake revealed his apathy toward meeting me.
+Perilous|adj|extremely hazardous or dangerous|We wisely turned back from the perilous mountain path.
+Permeate|v|to spread throughout or penetrate something|The odor of garlic permeated the entire kitchen.
+Perpetual|adj|uninterrupted, ceaseless, eternal|The perpetual tide ebbs and flows without pause.
+Persevere|v|to persist despite obstacles or adversity|She persevered through injuries to achieve her Olympic dream.
+Perspicacious|adj|acutely perceptive or discerning; penetrating|The detective was known for his perspicacious observations at crime scenes.
+Pertinent|adj|directly and significantly related to the matter at hand|His pertinent insights shed new light on the issue being discussed.
+Peruse|v|to read or examine, typically with thoroughness or care|I perused the document carefully before signing it.
+Petulant|adj|rudely impatient, irritable; childishly sulky or bad-tempered|The petulant toddler threw a tantrum when refused candy before dinner.
+Phenomenon|n|an observable fact or event; something extraordinary or remarkable|A meteor shower is a natural phenomenon.
+Philosophical|adj|relating to philosophy; calm, stoic, guided by reason|He faced hardship with a philosophical attitude, trying to understand life's deeper purpose.
+Placate|v|to make less hostile or angry, typically by compromising|The management tried to placate the dissatisfied workers by promising better conditions.
+Placid|adj|free from disturbance or tumult; calm, peaceful, undisturbed|The placid lake reflected the serene sky flawlessly.
+Plausible|adj|seemingly or apparently valid, likely, or believable|She offered a plausible excuse for missing the appointment.
+Plight|n|a bad or unfortunate situation|Her financial plight gradually worsened until she lost her house.
+Ponder|v|to consider or reflect on something carefully and thoroughly|He pondered the implications of his momentous decision for days.
+Practical|adj|sensible, realistic, concerned with actual usage|Her idea offered a practical solution that could be easily implemented.
+Pragmatic|adj|practical, down-to-earth, oriented toward results|We took a pragmatic approach focused on finding solutions that would actually work.
+Precarious|adj|dangerously lacking stability or certainty; dependent on chance|The vase was in a precarious position on the tilting table.
+Precedent|n|an act that establishes a model or guide for subsequent situations|The legal precedent influenced similar cases for years.
+Precise|adj|marked by exactness and accuracy|Could you be more precise about the time you arrived?
+Preclude|v|to prevent from happening; exclude|Circumstances precluded her from accepting the job offer.
+Predilection|n|a preference, partiality, or prepossession|His predilection for the color blue was evident in his wardrobe.
+Preeminent|adj|superior in achievement or standing; foremost|She is the preeminent expert in her scientific field.
+Premeditate|v|to plan or plot in advance|The robbery was premeditated, not spontaneous.
+Premise|n|a proposition upon which an argument, theory, or calculation is based|The conclusions relied on a false premise.
+Presumptuous|adj|overstepping due bounds; taking liberties|I felt it was presumptuous of him to assume we were friends.
+Pretense|n|a false display; a claim not supported by fact|His anger was just a pretense to cover his sadness and hurt.
+Prevalent|adj|widespread, common, predominant|Flu was prevalent that winter, affecting thousands in the city.
+Principled|adj|guided by moral values|She was a principled leader who always tried to do what was right.
+Prodigious|adj|abundant in size, force, or extent; extraordinary|Gustav had prodigious strength despite his small frame.
+Profanity|n|speech that demeans what is sacred; foul, offensive language|The unruly spectator shouted profanity across the stadium.
+Profound|adj|showing deep knowledge and insight|His speech shared profound wisdom from decades of experience.
+Prolific|adj|abundantly productive; immensely creative|The prolific composer created hundreds of musical works in his lifetime.
+Prolong|v|to lengthen in duration, scope, or extent|They prolonged their vacation a few extra days.
+Prominent|adj|widely known and esteemed; conspicuous, important|The prominent landmark could be seen across the countryside.
+Promulgate|v|to proclaim or put a law or policy into action or force|The president promulgated a controversial new initiative.
+Prudent|adj|wisely careful and sensible, marked by sound judgment|It would be more prudent to save for retirement than splurge on a fancy car.
+Pungent|adj|sharply affecting the senses, stinging; having a penetrating quality|The pungent onion made my eyes water as I chopped it.
+Quandary|n|a state of perplexity or uncertainty about what to do|I faced an ethical quandary between competing loyalties.
+Query|n|a question or inquiry|Her gracious query made me feel welcome at the event.
+Quibble|v|to argue or complain about trivial matters|He has a tendency to quibble over minor details.
+Quiescent|adj|at rest, dormant, temporarily inactive|The volcanoes were quiescent for centuries before unexpectedly erupting.
+Quixotic|adj|idealistic without regard to practicality; impractical or unrealistic|His quixotic plan had little chance of succeeding in the real world.
+Quotidian|adj|everyday, mundane, commonplace|Making my morning coffee was part of my quotidian routine.
+Rancid|adj|having a harsh or unpleasant smell or taste, often due to decay|The rancid milk was spoiled and inedible.
+Rarefied|adj|refined; relating to a select or elevated group|The rarefied intellectual discussion was beyond me.
+Rash|adj|acting hastily without deliberation; abrupt decision making|It was rash of him to quit his job without another one lined up.
+Rebuff|v|to reject bluntly; snub|She rebuffed his unsolicited offer.
+Rebuttal|n|a refutation or contradiction in argument|My opponent offered a lengthy rebuttal to each of my points.
+Recalcitrant|adj|obstinately defiant; stubbornly resistant to authority|The recalcitrant child flatly refused to obey her parents' rules.
+Recant|v|to retract a previous statement; take back as erroneous|Under questioning, she recanted her earlier testimony.
+Recluse|n|a person who lives a solitary life, avoiding other people; a loner|After retiring, the recluse rarely spoke to anyone.
+Reconcile|v|to make consistent or compatible; settle|I tried to reconcile the contradictory statements.
+Refute|v|to prove a claim false or erroneous|New evidence has refuted the old assumptions.
+Regal|adj|royal; fit for a king; dignified and majestic|She exuded regal poise and confidence.
+Relegate|v|to assign to an unimportant position|The actor was relegated to minor supporting roles after starring in films.
+Relish|v|to savor or delight in|I relished every moment of the long-awaited vacation.
+Reluctant|adj|unwilling, hesitant; not eager|She was reluctant to move across the country, leaving her home and friends.
+Reminisce|v|to recall and talk about past experiences or events|Grandpa loved reminiscing about the old days.
+Remorse|n|deep regret or guilt for doing wrong|He felt remorse for his unkind words.
+Render|v|to provide, deliver, or represent|I will render assistance any way I can.
+Renege|v|to fail to honor a commitment or promise|She reneged on her offer to help with the bake sale.
+Renown|n|fame, celebrated reputation|The region is home to cities of great renown that attract many tourists.
+Reprehensible|adj|deserving severe condemnation; completely unacceptable|Society considered the fraud utterly reprehensible.
+Reproach|v|to express disapproval or disappointment; to criticize or rebuke|No parent likes to receive reproach from a teacher about their child.
+Reprobate|n|an unprincipled, wicked person|That reprobate was nothing but trouble and should be avoided.
+Repudiate|v|to refuse to accept or support; reject as untrue or unjustified|He officially repudiated the rumor and cleared up the misconception.
+Reservations|n|doubts, hesitations, qualifications|I had some reservations about attending the conference.
+Resilient|adj|able to recover from adversity; flexible|The resilient tree could endure high winds, bending without breaking.
+Resolution|n|firm determination; resolve|My New Year's resolution is to exercise daily.
+Restrained|adj|controlled; reserved; not showy|She gave a restrained but moving performance.
+Retribution|n|deserved punishment for wrongdoing|He avoided jail, but retribution finally caught up to him.
+Reverent|adj|feeling or displaying a sense of awe and respect|She had a reverent admiration of nature's power and beauty.
+Rhetoric|n|language intended to persuade or impress|Though high-sounding, much political rhetoric is vague and empty.
+Rigorous|adj|extremely demanding; strictly disciplined|Military training is rigorous both physically and mentally.
+Robust|adj|healthy, strong, and full of energy; able to withstand hardship|My grandfather remained robust into old age despite medical issues.
+Rudimentary|adj|related to basic principles; elementary; primitive simplicity|As a novice, he had only a rudimentary grasp of carpentry skills.
+Rue|v|to feel regret, remorse, or repentance over|He rued the mistake that cost him his job.
+Ruthless|adj|having no pity; merciless, cruel|The ruthless conqueror showed no mercy to those defeated.
+Sacrilegious|adj|violating or misusing what is regarded as sacred|The artwork was considered sacrilegious for its irreverent depiction of sacred figures.
+Sagacious|adj|having keen discernment and good judgment; perceptive|My sagacious grandmother gave insightful advice on life.
+Sanction|n|authoritative permission or approval; or a formal trade penalty|The government put sanctions on trade with certain nations.
+Sarcasm|n|harsh or ironic language intended to mock or convey contempt|Her sarcasm made it clear she disagreed with the plan.
+Sardonic|adj|scornfully mocking or cynical; contemptuously bitter|He made a sardonic remark that hurt more than amused me.
+Satiate|v|to satisfy fully|The lavish buffet left us satiated, unable to take another bite.
+Saturate|v|to completely fill the gaps or pores of; thoroughly soak|The sponge was saturated with water after being immersed so long.
+Scant|adj|barely sufficient; meager; lacking in quantity|I arrived with scant minutes to catch my departing train.
+Scathing|adj|severely critical; harshly condemnatory|Her scathing review showed no mercy, tearing apart the flawed novel.
+Skeptic|n|one who questions facts or suspends judgment; doubter|As a skeptic, I refused to accept his claims until I verified them myself.
+Slander|n|defamation; false spoken statements harming a reputation|She sued over the slander directed against her good character.
+Sober|adj|marked by serious thoughtfulness; solemnly thoughtful|She maintained a sober attitude despite the celebratory mood.
+Sobering|adj|causing one to become serious or thoughtful; solemnizing|The statistics were sobering, making us reflect on what matters most.
+Solicit|v|to try to obtain by earnest or respectful request|He solicited donations from the wealthy philanthropist.
+Solitary|adj|alone or remote from others; secluded; reclusive|The solitary old hermit lived alone in the woods by choice.
+Somber|adj|gloomy; depressing|The somber rainy day matched her melancholy mood.
+Soothe|v|to calm or comfort|Her voice soothed the crying baby.
+Sophisticated|adj|refined; complex; having worldly knowledge or refinement|She acted sophisticated in her tailored coat and pearls.
+Sordid|adj|vile, base; marked by immorality and squalor|He described sordid details from a scandal that shocked the town.
+Spasmodic|adj|occurring in brief, irregular, convulsive bursts|My spasmodic hiccups made it hard to speak smoothly.
+Specious|adj|deceptively plausible or attractive but actually wrong|He argued that the specious reasoning sounded good but lacked substance.
+Spew|v|to eject or discharge in a gushing stream|The volcano spewed hot lava down its slopes.
+Sporadic|adj|occurring at irregular intervals; not constant; occasional|Power outages were sporadic, so we never knew when to expect one.
+Staid|adj|sedate, sober, characterized by dignity and propriety|The staid professor conducted class with utmost seriousness.
+Stalwart|adj|steadfast, loyal, unwavering|The stalwart fans supported their team through years of defeat.
+Stigma|n|mark of disgrace or infamy; a stain on one's reputation|Unfair stigma still surrounds certain conditions that need better awareness.
+Stint|v|to restrict or be sparing with|The miserly man stinted himself of even basic comforts.
+Stoic|adj|unaffected by passion or feeling; enduring hardship calmly|He faced tragedy with stoic acceptance and grace.
+Stolid|adj|expressing little or no sensibility; impassive|She remained stolid and composed even under immense pressure.
+Strenuous|adj|requiring tremendous energy or stamina; difficult; arduous|Marathon training is strenuous work.
+Strife|n|bitter conflict or rivalry|They sought to settle their strife peacefully before it escalated further.
+Stringent|adj|imposed strictly; harsh; having a precise standard|Stringent security made entering difficult.
+Stunted|adj|suffering arrested development; hampered growth|The sapling's stunted growth made it spindly and weak.
+Stymie|v|to block, thwart, or prevent progress|Confusion will stymie their efforts to move forward on the project.
+Suave|adj|smoothly and effortlessly polished; charmingly tactful|He had a suave manner that put everyone at ease in conversation.
+Subjective|adj|based on personal impressions or feelings|The review offered only subjective criticism rather than objective analysis.
+Sublime|adj|awe-inspiring; exalted; supremely excellent|The sublime sunset over the canyon left us breathless.
+Subpoena|n|a writ commanding a person to appear in court under penalty for failure|She received a subpoena to testify at the criminal trial.
+Subside|v|to decrease in amount or intensity|The fever subsided after a few days.
+Substantiate|v|to provide evidence or proof in support of a claim|Can you substantiate your alibi that you were elsewhere that night?
+Subtle|adj|delicate, elusive, or understated|I couldn't quite grasp the subtle distinction he was making.
+Succinct|adj|brief and to the point; concise|Please give a succinct summary of the key events.
+Sullen|adj|gloomily silent or withdrawn|She grew sullen and uncommunicative as the night wore on.
+Sumptuous|adj|richly splendid or magnificent; luxurious|We dined on a sumptuous feast of lobster and chocolate cake.
+Superficial|adj|concerning only the obvious or surface qualities, not the deeper nature|His analysis was superficial, not considering deeper causes.
+Supposition|n|an uncertain belief; something theoretically assumed to be true|I made the supposition he would arrive on time, but I was wrong.
+Surly|adj|rudely unfriendly or impatient|The surly cashier was clearly in a bad mood.
+Susceptible|adj|capable of being influenced or affected|Everyone is susceptible to catching the flu virus.
+Sustain|v|to supply necessities or nourishment; to endure|Sustained by faith, she endured the loss of her home.
+Sweltering|adj|intensely hot, stifling|We endured the sweltering heat without air conditioning.
+Sycophant|n|one who flatters powerful people for self-gain|The celebrity was surrounded by sycophants hoping to ride her coattails.
+Synthesis|n|combining parts to form a whole|The class presentation was a synthesis of research from various sources.
+Tacit|adj|implied or indicated but not directly expressed|Her tacit disapproval was obvious though she didn't criticize out loud.
+Tactile|adj|perceptible by touch; relating to the sense of touch|The tactile exhibit let blind visitors feel the sculptures.
+Taint|v|to contaminate, corrupt, or spoil|The scandal tainted his reputation, ending his career.
+Tangential|adj|only superficially related to the matter at hand; digressing|His tangential anecdotes distracted from the core topic.
+Tenuous|adj|having little substance or strength; flimsy; weak|His tenuous link between the suspects was not convincing evidence.
+Tepid|adj|only moderately warm; lacking in enthusiasm or conviction|She gave only a tepid endorsement of the plans.
+Terse|adj|brief, concise, pithily expressive|His terse reply made me wonder if I had offended him.
+Testimony|n|a solemn statement of truth or fact|I was asked to provide testimony describing the night's events.
+Thrifty|adj|careful and prudent in use of resources; economical|She led a thrifty lifestyle that allowed an early retirement.
+Timid|adj|showing a lack of courage or confidence; shy|She was too timid to try out for the talent show despite her beautiful voice.
+Tirade|n|an extended angry speech|The customer launched into a lengthy tirade over the poor service.
+Torpid|adj|mentally or physically inert; apathetic; lethargic|The torpid man just sat staring into space all afternoon.
+Tortuous|adj|extremely twisted or winding; excessively lengthy and complex|We drove down a tortuous mountain road hemmed by steep ravines.
+Toxic|adj|poisonous; causing serious harm or death|The toxic chemicals contaminated the town's water supply.
+Tranquil|adj|free from commotion or tumult; calm; peaceful|The tranquil lagoon reflected the serene sky.
+Transient|adj|fleeting, passing quickly; impermanent|Transient shelter offered just temporary refuge, not a permanent home.
+Transgress|v|to violate a law, command, or moral code; go beyond proper bounds|He transgressed societal norms with his inappropriate behavior.
+Travesty|n|a gross distortion or misrepresentation; a mockery|The unfair trial was a travesty rather than true justice.
+Tremulous|adj|timid or fearful; marked by trembling or quivering|She spoke in a tremulous voice, anxious while addressing the large crowd.
+Trenchant|adj|forceful, effective, sharply perceptive; incisive|His trenchant critique exposed the film's failings.
+Tribulation|n|great suffering or distress; a cause of trouble|Losing her home was a tribulation she wasn't sure she could endure.
+Trite|adj|not new or original; overused and clichéd|The trite phrases sounded meaningless to the reader.
+Trivial|adj|of negligible importance or value; insignificant|Don't waste time on trivial details when major issues remain unsolved.
+Turbulent|adj|characterized by unrest, disorder, or tumult; rough, agitated|Turbulent winds shook the trees and scattered debris down the streets.
+Turmoil|n|a state of extreme confusion, agitation, or commotion|Inner turmoil left her uncertain which path to take.
+Undermine|v|to weaken or subvert by stealth or deceit; undercut|The spies undermined the government by spreading false propaganda.
+Understated|adj|restrained, subtle, not obvious or bold; preferring simplicity|She has an understated elegance that relies on simplicity.
+Undulate|v|to move in waves or with a smooth wavelike motion|The flag undulated in the gentle breeze.
+Unearth|v|to bring to light; uncover through searching|The archaeologists unearthed ancient pottery and tools at the site.
+Unfeigned|adj|genuine, not false or hypocritical; sincere|My unfeigned sympathy goes out to you during this difficult time.
+Unified|adj|working together in coordinated harmony|The crew presented a unified front despite internal disputes.
+Unkempt|adj|disheveled; uncared for in appearance; messy|His unkempt hair and rumpled clothes gave a sloppy impression.
+Unnerve|v|to make nervous or anxious; shake courage|The ominous sounds in the house unnerved me.
+Unprecedented|adj|without previous instance; unparalleled|The young musician achieved unprecedented success with her first album.
+Unruly|adj|resistant to control or discipline; uncontrollable|The unruly crowd grew rowdy after hours of waiting in line.
+Unwieldy|adj|difficult to carry or manage because of size or shape|The antique armoire was so unwieldy they couldn't fit it through the door.
+Upbraid|v|to criticize or scold severely|He upbraided me for being thoughtless and careless.
+Urbane|adj|sophisticated; refined; elegant|The urbane host knew how to navigate formal gatherings effortlessly.
+Usurp|v|to seize power or take control without right|The general usurped authority in a military coup.
+Utilitarian|adj|designed to be useful and practical rather than attractive|The utilitarian water bottle was dented but still worked fine.
+Utter|adj|complete or absolute|We were left in utter darkness when the power went out.
+Vacillate|v|to waver between different courses of action; fluctuate|I vacillated about which college to attend right up until the deadline.
+Vague|adj|not clearly defined; lacking preciseness|Her description of the suspect was too vague to help identify him.
+Vain|adj|excessively proud of oneself; conceited|She is vain about her appearance and constantly looks in the mirror.
+Valiant|adj|possessing or acting with bravery or boldness|He made a valiant effort to finish despite injury.
+Valor|n|boldness or bravery in the face of danger|The medal honored the pilot's valor in battle.
+Vanquish|v|to conquer, defeat, or subdue an enemy or opposition force|The champion vanquished all challengers to retain his title.
+Vapid|adj|offering nothing stimulating or challenging; dull|His vapid lecture put me right to sleep.
+Venerate|v|to regard with reverential respect or admiration|Many venerate the scholar for decades of selfless mentorship.
+Verbose|adj|using more words than necessary; wordy|The professor's verbose lectures were packed with tangents and repetition.
+Vexation|n|annoyance or irritation; a cause of irritation|Getting stuck in traffic is a daily vexation of my commute.
+Viable|adj|capable of working or being successfully implemented|The committee proposed a viable plan with a high chance of succeeding.
+Vicious|adj|deliberately cruel or violent|The vicious storm tore roofs off coastal cabins.
+Vigilant|adj|alertly watchful; carefully observant|Security guards remained vigilant against threats to the building.
+Vigorous|adj|robust, full of healthy energy; forceful, intense|She maintained a vigorous workout routine into old age.
+Vile|adj|loathsome; highly offensive or disgusting|They faced vile slurs from the unruly crowd.
+Virtuous|adj|morally excellent; righteous|She is a virtuous person, always trying to do what is right.
+Viscous|adj|thick or sticky, having high resistance to flow|Molasses has a viscous texture.
+Vital|adj|absolutely essential; critically important|Funding for the project is vital to move forward.
+Vivid|adj|producing powerful feelings or strong, clear images in the mind|She gave a vivid depiction of life growing up by the sea.
+Volatile|adj|readily changing; unstable; fickle; explosive|Gasoline is a volatile, flammable liquid.
+Waffle|v|to shift back and forth between opinions; equivocate|She kept waffling on where to eat, unable to make a choice.
+Wan|adj|pale, sickly, weak; lacking color or vitality|After weeks in bed sick, she was wan and drawn.
+Wary|adj|cautiously watchful; prudent|She was wary of strangers and slow to trust new offers.
+Whimsical|adj|quirkily playful; fanciful|The gallery featured whimsical art full of strange creatures and imaginary worlds.
+Wither|v|to shrivel or decay|My enthusiasm withered under his hostile criticism.
+Wry|adj|using clever, sly, understated humor|She made wry jokes that hinted at her true feelings.
+Zeal|n|eager enthusiasm; fervor|She attacked the project with zeal despite obstacles.
+Zealous|adj|passionately devoted; fervent|Zealous volunteers worked tirelessly to restore the park.
+Zenith|n|peak; highest point; climax|He reached the zenith of his acting career after winning the top award.
+Zephyr|n|a gentle, mild breeze|The light zephyr barely rustled the leaves.
+`.trim();
+
+const WORDS = RAW_WORDS.split("\n").map((line, i) => {
+  const [word, pos, def, example] = line.split("|");
+  return { id: word.toLowerCase(), idx: i, word, pos, def, example };
+});
+
+// ============================================================================
+// 16 ORIGINAL DIGITAL SAT "WORDS IN CONTEXT" QUESTIONS
+// ============================================================================
+const SAT_CHALLENGE = [
+  {
+    target: "trenchant",
+    passage: "While many commentators offered vague complaints about the city's zoning reforms, urban economist Priya Nair delivered a _______ analysis that cut straight to the financial incentives driving housing shortages.",
+    options: { A: "bombastic", B: "trenchant", C: "verbose", D: "laconic" },
+    answer: "B",
+    explanation: "'Cut straight to the financial incentives' points to 'trenchant' (sharply perceptive and incisive). 'Bombastic' (pretentious) and 'verbose' (wordy) contradict clarity, while 'laconic' means brief without implying penetrating insight."
+  },
+  {
+    target: "specious",
+    passage: "At first glance, the claim that taller cities always have cleaner air seems convincing, yet statisticians exposed the reasoning as _______ once they accounted for coastal wind patterns.",
+    options: { A: "germane", B: "analogous", C: "specious", D: "immutable" },
+    answer: "C",
+    explanation: "'Seems convincing, yet... exposed' defines 'specious'—deceptively plausible on the surface but actually false."
+  },
+  {
+    target: "palliate",
+    passage: "Urban misting stations can _______ the discomfort of extreme heat waves for pedestrians, but city planners emphasize that only expanding tree canopies can address the underlying urban heat island effect.",
+    options: { A: "stymie", B: "palliate", C: "venerate", D: "substantiate" },
+    answer: "B",
+    explanation: "Lessening discomfort without fixing the underlying cause is the exact meaning of 'palliate.'"
+  },
+  {
+    target: "circumspect",
+    passage: "Knowing that an unverified announcement could trigger panic in regional markets, the finance minister was remarkably _______ when answering reporters' questions about the bank audit.",
+    options: { A: "circumspect", B: "callous", C: "bombastic", D: "obstinate" },
+    answer: "A",
+    explanation: "Weighing risk carefully before speaking defines 'circumspect' (cautious and prudent)."
+  },
+  {
+    target: "equivocal",
+    passage: "Investors hoping for a clear signal on interest rates were frustrated by the central bank's _______ statement, which could plausibly be read as forecasting either a rate cut or a rate hike.",
+    options: { A: "equivocal", B: "trenchant", C: "affable", D: "resilient" },
+    answer: "A",
+    explanation: "A statement that can be read in two opposing ways is 'equivocal' (purposefully ambiguous)."
+  },
+  {
+    target: "quiescent",
+    passage: "Although the fault line beneath the valley has remained _______ since 1892, seismologists caution that its long silence does not mean geological stress has disappeared.",
+    options: { A: "capricious", B: "quiescent", C: "acerbic", D: "verbose" },
+    answer: "B",
+    explanation: "'Long silence' on a geological fault line matches 'quiescent' (dormant or temporarily inactive)."
+  },
+  {
+    target: "tenuous",
+    passage: "Because the two ancient settlements shared only a single common pottery motif and no other artifacts, archaeologists judged the evidence for regular cultural exchange between them to be _______.",
+    options: { A: "immutable", B: "tenuous", C: "resilient", D: "egalitarian" },
+    answer: "B",
+    explanation: "A single shared motif provides a 'tenuous' (flimsy, weak) evidential link."
+  },
+  {
+    target: "magnanimous",
+    passage: "Despite losing the election by fewer than fifty votes, the incumbent surprised observers with a _______ concession speech that praised her opponent's community work and urged unity.",
+    options: { A: "scathing", B: "magnanimous", C: "dubious", D: "tenuous" },
+    answer: "B",
+    explanation: "Praising a rival after a narrow defeat exemplifies 'magnanimous' (generous and noble in spirit)."
+  },
+  {
+    target: "stymie",
+    passage: "Conflicting maritime laws among neighboring nations continued to _______ efforts to establish a unified marine sanctuary, stalling negotiations for nearly six years.",
+    options: { A: "bolster", B: "abate", C: "stymie", D: "venerate" },
+    answer: "C",
+    explanation: "'Stalling negotiations for nearly six years' matches 'stymie' (to block or thwart progress)."
+  },
+  {
+    target: "laconic",
+    passage: "Whereas his co-author was known for sprawling footnotes and digressions, Dr. Sato wrote in a famously _______ style, often summarizing complex experiments in just two crisp sentences.",
+    options: { A: "verbose", B: "laconic", C: "bombastic", D: "equivocal" },
+    answer: "B",
+    explanation: "Contrasting with 'sprawling footnotes' and writing in 'two crisp sentences' defines 'laconic.'"
+  },
+  {
+    target: "germane",
+    passage: "The editor cut three pages detailing the inventor's childhood hobbies because, however charming, those anecdotes were not _______ to the chapter's focus on industrial metallurgy.",
+    options: { A: "nebulous", B: "dubious", C: "germane", D: "transient" },
+    answer: "C",
+    explanation: "Childhood hobbies were cut because they were not 'germane' (directly relevant) to metallurgy."
+  },
+  {
+    target: "transient",
+    passage: "Unlike permanent desert oases fed by deep aquifers, vernal pools are _______ habitats that form after spring rains and evaporate completely by early summer.",
+    options: { A: "immutable", B: "transient", C: "obstinate", D: "germane" },
+    answer: "B",
+    explanation: "Contrasting with 'permanent' and evaporating by early summer defines 'transient' (short-lived)."
+  },
+  {
+    target: "substantiate",
+    passage: "Historians long suspected that medieval West African merchants maintained direct trade networks across the Sahara, and recent excavations of stamped glass weights finally _______ that claim.",
+    options: { A: "impeded", B: "substantiated", C: "castigated", D: "stymied" },
+    answer: "B",
+    explanation: "Physical artifacts provide proof to 'substantiate' (back up with evidence) a historical claim."
+  },
+  {
+    target: "sycophant",
+    passage: "Historians note that the emperor's later decisions grew increasingly detached from reality because he dismissed candid advisors and promoted only _______ who applauded every decree.",
+    options: { A: "anomalies", B: "sycophants", C: "acumen", D: "candor" },
+    answer: "B",
+    explanation: "Advisors who 'applauded every decree' in contrast to candid advisors are 'sycophants' (self-serving flatterers)."
+  },
+  {
+    target: "capricious",
+    passage: "Early maritime insurers struggled to price voyages across the southern cape because sudden shifts in barometric pressure made local currents dangerously _______.",
+    options: { A: "capricious", B: "immutable", C: "circumspect", D: "analogous" },
+    answer: "A",
+    explanation: "'Sudden shifts' making currents unpredictable directly matches 'capricious.'"
+  },
+  {
+    target: "pragmatic",
+    passage: "Instead of waiting years for an ideal zero-emission ferry prototype, the island council adopted a _______ interim plan that immediately reduced fuel use by optimizing existing schedules.",
+    options: { A: "nebulous", B: "pragmatic", C: "capricious", D: "acerbic" },
+    answer: "B",
+    explanation: "Choosing an immediately workable plan over waiting for an ideal defines 'pragmatic' (practical and results-oriented)."
+  }
+];
+
+const STUDY_PLAN = [
+  { id: "p1", day: "Tuesday (Today) — 15 min Rapid Triage", desc: "Sort all 368 words in Rapid Triage Mode (use Quick List Scan to bulk-clear obvious words fast). Aim to narrow the list to your true 50–100 unknowns." },
+  { id: "p2", day: "Wednesday — 20 min Active Recall + Custom Quiz", desc: "Drill your Study Deck in Tab 3 (Clue → Word mode) for 12 minutes, then run one 10-question Custom Deck Context Quiz." },
+  { id: "p3", day: "Thursday — 20 min SAT Challenge + Weak Spot Drill", desc: "Complete the 16-question SAT Words-in-Context Challenge in Tab 4. Every missed word automatically enters your Study Deck—drill them right after." },
+  { id: "p4", day: "Friday — 15 min Final Cleanup", desc: "Clear any remaining 'Don't Know' and 'Fuzzy' words in your Study Deck + retake missed quiz items. Stop early and get 8 hours of sleep." },
+  { id: "p5", day: "Saturday Morning — 5 min Warm-Up", desc: "Run a quick 5-word recall warm-up over breakfast to wake up your verbal memory—no cramming new lists!" }
+];
+
+// ============================================================================
+// STATE & SAFE STORAGE (Google Sites iframe friendly)
+// ============================================================================
+const STORAGE_KEY = "sat_vocab_triage_368_v1";
+
+let state = {
+  status: {},        // wordId -> 'unknown' | 'fuzzy' | 'known'
+  planDone: {},      // planId -> boolean
+  missedSatIdx: []   // indices missed in SAT_CHALLENGE
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = Object.assign(state, JSON.parse(raw));
+  } catch (e) { /* In-memory fallback for sandboxed iframes */ }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+// Runtime view states
+let activeTab = "start";
+let triageView = "card";
+let untriagedQueue = [];
+let triageHistory = [];
+let scanLetter = "ALL";
+
+let recallDeck = [];
+let recallIdx = 0;
+let recallClueToWord = true;
+
+let currentQuizMode = "custom";
+let quizItems = [];
+let quizPos = 0;
+let quizScore = 0;
+let quizLog = [];
+let quizLocked = false;
+
+// ============================================================================
+// INIT & GLOBAL STATS
+// ============================================================================
+function init() {
+  loadState();
+  renderStudyPlan();
+  buildAlphaBar();
+  rebuildUntriagedQueue();
+  updateHeaderStats();
+  renderTriageCard();
+}
+
+function updateHeaderStats() {
+  let unknown = 0, fuzzy = 0, known = 0;
+  WORDS.forEach(w => {
+    const s = state.status[w.id];
+    if (s === "unknown") unknown++;
+    else if (s === "fuzzy") fuzzy++;
+    else if (s === "known") known++;
+  });
+  const triaged = unknown + fuzzy + known;
+  const deckSize = unknown + fuzzy;
+
+  document.getElementById("stat-triaged").textContent = `Triaged: ${triaged} / ${WORDS.length}`;
+  document.getElementById("stat-deck").textContent = `My Study Deck: ${deckSize}`;
+  document.getElementById("stat-known").textContent = `Known / Mastered: ${known}`;
+
+  document.getElementById("prog-known").style.width = `${(known / WORDS.length) * 100}%`;
+  document.getElementById("prog-study").style.width = `${(deckSize / WORDS.length) * 100}%`;
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${tab}`));
+
+  if (tab === "triage") {
+    rebuildUntriagedQueue();
+    if (triageView === "card") renderTriageCard();
+    else renderScanList();
+  }
+  if (tab === "deck") buildRecallDeck();
+  if (tab === "quiz") {
+    document.getElementById("btn-retake-missed-menu").classList.toggle("hidden", state.missedSatIdx.length === 0);
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetAllProgress() {
+  if (!confirm("Reset all triage tags, study deck progress, and checklist items?")) return;
+  state = { status: {}, planDone: {}, missedSatIdx: [] };
+  triageHistory = [];
+  saveState();
+  renderStudyPlan();
+  rebuildUntriagedQueue();
+  updateHeaderStats();
+  renderTriageCard();
+}
+
+// ============================================================================
+// STUDY PLAN
+// ============================================================================
+function renderStudyPlan() {
+  const ul = document.getElementById("study-plan-list");
+  ul.innerHTML = "";
+  STUDY_PLAN.forEach(item => {
+    const done = !!state.planDone[item.id];
+    const li = document.createElement("li");
+    li.className = "plan-item" + (done ? " done" : "");
+    li.innerHTML = `
+      <input type="checkbox" id="chk-${item.id}" ${done ? "checked" : ""}>
+      <label for="chk-${item.id}" style="cursor:pointer;">
+        <span class="plan-day">${item.day}</span>
+        <span class="plan-desc">${item.desc}</span>
+      </label>
+    `;
+    li.querySelector("input").addEventListener("change", e => {
+      state.planDone[item.id] = e.target.checked;
+      saveState();
+      renderStudyPlan();
+    });
+    ul.appendChild(li);
+  });
+}
+
+// ============================================================================
+// RAPID TRIAGE MODE (CARD VIEW + QUICK LIST SCAN)
+// ============================================================================
+function setTriageView(view) {
+  triageView = view;
+  document.getElementById("triage-mode-card").classList.toggle("active", view === "card");
+  document.getElementById("triage-mode-list").classList.toggle("active", view === "list");
+  document.getElementById("triage-card-view").classList.toggle("hidden", view !== "card");
+  document.getElementById("triage-list-view").classList.toggle("hidden", view !== "list");
+
+  if (view === "card") {
+    rebuildUntriagedQueue();
+    renderTriageCard();
+  } else {
+    renderScanList();
+  }
+}
+
+function rebuildUntriagedQueue() {
+  untriagedQueue = WORDS.filter(w => !state.status[w.id]);
+}
+
+function shuffleUntriaged() {
+  shuffleArray(untriagedQueue);
+  renderTriageCard();
+}
+
+function renderTriageCard() {
+  const rem = untriagedQueue.length;
+  document.getElementById("triage-remaining").textContent = `${rem} untriaged word${rem === 1 ? "" : "s"} left`;
+  document.getElementById("triage-undo-btn").disabled = triageHistory.length === 0;
+
+  const doneEl = document.getElementById("triage-done-banner");
+  const stageEl = document.getElementById("triage-active-stage");
+
+  if (rem === 0) {
+    doneEl.classList.remove("hidden");
+    stageEl.classList.add("hidden");
+    const deckCount = WORDS.filter(w => state.status[w.id] === "unknown" || state.status[w.id] === "fuzzy").length;
+    const knownCount = WORDS.filter(w => state.status[w.id] === "known").length;
+    document.getElementById("triage-done-summary").textContent =
+      `You skipped ${knownCount} words you already know and built a focused Study Deck of ${deckCount} words.`;
+    return;
+  }
+
+  doneEl.classList.add("hidden");
+  stageEl.classList.remove("hidden");
+
+  const w = untriagedQueue[0];
+  document.getElementById("tc-pos").textContent = w.pos;
+  document.getElementById("tc-word").textContent = w.word;
+  const peekBox = document.getElementById("tc-peek-box");
+  peekBox.classList.add("hidden");
+  peekBox.innerHTML = `<strong>Definition:</strong> ${w.def}<br><span style="font-family:Georgia, serif; font-style:italic; color:var(--muted);">"${w.example}"</span>`;
+  document.getElementById("tc-peek-btn").textContent = "👁 Peek Definition (Space)";
+}
+
+function toggleTriagePeek() {
+  if (untriagedQueue.length === 0) return;
+  const box = document.getElementById("tc-peek-box");
+  const isHidden = box.classList.toggle("hidden");
+  document.getElementById("tc-peek-btn").textContent = isHidden ? "👁 Peek Definition (Space)" : "Hide Definition (Space)";
+}
+
+function rateTriage(rating) {
+  if (untriagedQueue.length === 0) return;
+  const w = untriagedQueue.shift();
+  triageHistory.push({ word: w, prev: state.status[w.id] || null });
+  state.status[w.id] = rating;
+  saveState();
+  updateHeaderStats();
+  renderTriageCard();
+}
+
+function undoTriage() {
+  if (triageHistory.length === 0) return;
+  const last = triageHistory.pop();
+  if (last.prev) state.status[last.word.id] = last.prev;
+  else delete state.status[last.word.id];
+  untriagedQueue.unshift(last.word);
+  saveState();
+  updateHeaderStats();
+  renderTriageCard();
+}
+
+// Keyboard shortcuts for Rapid Card Triage
+document.addEventListener("keydown", (e) => {
+  if (activeTab !== "triage" || triageView !== "card" || untriagedQueue.length === 0) return;
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+
+  if (e.key === "1" || e.key === "ArrowLeft") { e.preventDefault(); rateTriage("unknown"); }
+  else if (e.key === "2" || e.key === "ArrowDown") { e.preventDefault(); rateTriage("fuzzy"); }
+  else if (e.key === "3" || e.key === "ArrowRight") { e.preventDefault(); rateTriage("known"); }
+  else if (e.code === "Space") { e.preventDefault(); toggleTriagePeek(); }
+});
+
+// QUICK LIST SCAN (A-Z)
+function buildAlphaBar() {
+  const letters = ["ALL", ...new Set(WORDS.map(w => w.word[0].toUpperCase()))];
+  const bar = document.getElementById("alpha-bar");
+  bar.innerHTML = "";
+  letters.forEach(lt => {
+    const b = document.createElement("button");
+    b.className = "alpha-btn" + (lt === scanLetter ? " active" : "");
+    b.textContent = lt;
+    b.onclick = () => {
+      scanLetter = lt;
+      buildAlphaBar();
+      renderScanList();
+    };
+    bar.appendChild(b);
+  });
+}
+
+function getFilteredScanWords() {
+  const q = document.getElementById("scan-search").value.trim().toLowerCase();
+  const sf = document.getElementById("scan-status-filter").value;
+
+  return WORDS.filter(w => {
+    if (scanLetter !== "ALL" && w.word[0].toUpperCase() !== scanLetter) return false;
+    if (q && !w.word.toLowerCase().includes(q) && !w.def.toLowerCase().includes(q)) return false;
+    const st = state.status[w.id];
+    if (sf === "untriaged" && st) return false;
+    if (sf === "deck" && st !== "unknown" && st !== "fuzzy") return false;
+    if (sf === "known" && st !== "known") return false;
+    return true;
+  });
+}
+
+function renderScanList() {
+  const list = document.getElementById("scan-list");
+  const filtered = getFilteredScanWords();
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<p style="text-align:center; padding:24px; color:var(--muted);">No words match this filter.</p>`;
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  filtered.forEach(w => {
+    const st = state.status[w.id] || "";
+    const row = document.createElement("div");
+    row.className = "scan-row" + (st ? ` st-${st}` : "");
+    row.innerHTML = `
+      <div class="scan-info">
+        <strong>${w.word}</strong> <span style="font-size:0.78rem; color:var(--accent); font-weight:700;">(${w.pos})</span>
+        <span class="def-txt">${w.def}</span>
+      </div>
+      <div class="scan-btns">
+        <button class="mini-st ${st === 'unknown' ? 'active-unk' : ''}" onclick="setScanStatus('${w.id}','unknown')">Don't Know</button>
+        <button class="mini-st ${st === 'fuzzy' ? 'active-fuz' : ''}" onclick="setScanStatus('${w.id}','fuzzy')">Fuzzy</button>
+        <button class="mini-st ${st === 'known' ? 'active-kno' : ''}" onclick="setScanStatus('${w.id}','known')">Know It ✓</button>
+      </div>
+    `;
+    frag.appendChild(row);
+  });
+  list.innerHTML = "";
+  list.appendChild(frag);
+}
+
+function setScanStatus(wordId, status) {
+  state.status[wordId] = status;
+  saveState();
+  updateHeaderStats();
+  renderScanList();
+}
+
+function markVisibleKnown() {
+  const filtered = getFilteredScanWords().filter(w => !state.status[w.id]);
+  if (filtered.length === 0) return;
+  filtered.forEach(w => { state.status[w.id] = "known"; });
+  saveState();
+  updateHeaderStats();
+  renderScanList();
+}
+
+// ============================================================================
+// TAB 3: MY STUDY DECK (ACTIVE RECALL)
+// ============================================================================
+function buildRecallDeck() {
+  const filter = document.getElementById("deck-filter").value;
+  if (filter === "deck") recallDeck = WORDS.filter(w => state.status[w.id] === "unknown" || state.status[w.id] === "fuzzy");
+  else if (filter === "unknown") recallDeck = WORDS.filter(w => state.status[w.id] === "unknown");
+  else if (filter === "fuzzy") recallDeck = WORDS.filter(w => state.status[w.id] === "fuzzy");
+  else recallDeck = [...WORDS];
+
+  shuffleArray(recallDeck);
+  recallIdx = 0;
+  renderDeckCard();
+}
+
+function shuffleRecallDeck() {
+  shuffleArray(recallDeck);
+  recallIdx = 0;
+  renderDeckCard();
+}
+
+function toggleRecallDir() {
+  recallClueToWord = !recallClueToWord;
+  document.getElementById("recall-dir-btn").textContent = recallClueToWord ? "Mode: Clue → Word" : "Mode: Word → Meaning";
+  renderDeckCard();
+}
+
+function maskWordInSentence(word, sentence) {
+  const forms = [word];
+  if (word.length >= 4 && /[ey]$/i.test(word)) forms.push(word.slice(0, -1));
+  if (word.length >= 5) forms.push(word.slice(0, word.length - 1));
+  for (const stem of forms) {
+    const re = new RegExp(`\\b${escapeRegex(stem)}[a-z]*\\b`, "i");
+    if (re.test(sentence)) return sentence.replace(re, "_______");
+  }
+  return null;
+}
+
+function renderDeckCard() {
+  const emptyEl = document.getElementById("deck-empty");
+  const stageEl = document.getElementById("deck-stage");
+
+  if (recallDeck.length === 0) {
+    emptyEl.classList.remove("hidden");
+    stageEl.classList.add("hidden");
+    return;
+  }
+
+  emptyEl.classList.add("hidden");
+  stageEl.classList.remove("hidden");
+
+  const w = recallDeck[recallIdx];
+  const st = state.status[w.id] || "untriaged";
+  document.getElementById("deck-counter").textContent = `Card ${recallIdx + 1} of ${recallDeck.length}`;
+  document.getElementById("deck-status-tag").textContent =
+    st === "unknown" ? "Don't Know" : st === "fuzzy" ? "Fuzzy" : st === "known" ? "Mastered" : "Untriaged";
+
+  const masked = maskWordInSentence(w.word, w.example);
+  document.getElementById("fc-kicker").textContent = recallClueToWord ? "Retrieve the SAT Word" : "Recall the Definition";
+  document.getElementById("fc-prompt").textContent = recallClueToWord ? `${w.def} (${w.pos})` : `${w.word} (${w.pos})`;
+  document.getElementById("fc-context-clue").textContent = (recallClueToWord && masked) ? `Context: "${masked}"` : "";
+
+  const inp = document.getElementById("fc-guess");
+  inp.value = "";
+  inp.classList.toggle("hidden", !recallClueToWord);
+  document.getElementById("fc-reveal-btn").classList.remove("hidden");
+
+  const ans = document.getElementById("fc-answer");
+  ans.classList.add("hidden");
+  ans.innerHTML = "";
+}
+
+function revealDeckCard() {
+  const w = recallDeck[recallIdx];
+  const guess = document.getElementById("fc-guess").value.trim().toLowerCase();
+  let matchMsg = "";
+  if (recallClueToWord && guess) {
+    if (guess === w.word.toLowerCase()) {
+      matchMsg = `<div style="color:var(--green-text); font-weight:800; margin-bottom:6px;">✓ Exact Match!</div>`;
+    } else {
+      matchMsg = `<div style="color:var(--amber-text); font-weight:700; margin-bottom:6px;">Your guess: "${escapeHtml(guess)}" — Exact word below:</div>`;
+    }
+  }
+  const ans = document.getElementById("fc-answer");
+  ans.innerHTML = `
+    ${matchMsg}
+    <div style="font-size:1.18rem; font-weight:800; color:var(--navy); margin-bottom:4px;">${w.word} <span style="font-size:0.84rem; color:var(--accent);">(${w.pos})</span></div>
+    <p style="font-size:0.94rem; margin-bottom:6px;"><strong>Definition:</strong> ${w.def}</p>
+    <p style="font-family:Georgia, serif; font-style:italic; font-size:0.92rem; color:var(--muted);">"${w.example}"</p>
+  `;
+  ans.classList.remove("hidden");
+  document.getElementById("fc-reveal-btn").classList.add("hidden");
+}
+
+function moveDeck(delta) {
+  if (recallDeck.length === 0) return;
+  recallIdx = (recallIdx + delta + recallDeck.length) % recallDeck.length;
+  renderDeckCard();
+}
+
+function rateDeckCard(newStatus) {
+  if (recallDeck.length === 0) return;
+  const w = recallDeck[recallIdx];
+  state.status[w.id] = newStatus;
+  saveState();
+  updateHeaderStats();
+
+  const filter = document.getElementById("deck-filter").value;
+  if (newStatus === "known" && filter !== "all") {
+    recallDeck.splice(recallIdx, 1);
+    if (recallIdx >= recallDeck.length) recallIdx = 0;
+    renderDeckCard();
+  } else {
+    moveDeck(1);
+  }
+}
+
+// ============================================================================
+// TAB 4: DYNAMIC CUSTOM DECK QUIZ + 16-QUESTION SAT CHALLENGE
+// ============================================================================
+function buildDynamicQuestion(targetWord) {
+  const samePos = WORDS.filter(w => w.id !== targetWord.id && w.pos === targetWord.pos);
+  shuffleArray(samePos);
+  const distractors = samePos.slice(0, 3);
+  const pool = [targetWord, ...distractors];
+  shuffleArray(pool);
+
+  const letters = ["A", "B", "C", "D"];
+  const options = {};
+  let answer = "A";
+  pool.forEach((w, i) => {
+    options[letters[i]] = w.word;
+    if (w.id === targetWord.id) answer = letters[i];
+  });
+
+  const masked = maskWordInSentence(targetWord.word, targetWord.example);
+  const passage = masked
+    ? masked
+    : `Choose the SAT word (${targetWord.pos}) that best matches this definition: "${targetWord.def}"`;
+
+  return {
+    target: targetWord.id,
+    passage,
+    stem: masked ? "Which choice completes the sentence with the most logical and precise word?" : "Which word best matches the definition?",
+    options,
+    answer,
+    explanation: `<strong>${targetWord.word} (${targetWord.pos}):</strong> ${targetWord.def}. Full sentence: "${targetWord.example}"`
+  };
+}
+
+function startQuiz(mode) {
+  currentQuizMode = mode;
+  quizPos = 0;
+  quizScore = 0;
+  quizLog = [];
+  quizLocked = false;
+
+  if (mode === "custom") {
+    let source = WORDS.filter(w => state.status[w.id] === "unknown" || state.status[w.id] === "fuzzy");
+    if (source.length < 4) {
+      // Supplement with untriaged/random words if user hasn't triaged enough yet
+      const extras = WORDS.filter(w => !source.includes(w));
+      shuffleArray(extras);
+      source = [...source, ...extras.slice(0, 10 - source.length)];
+    }
+    shuffleArray(source);
+    quizItems = source.slice(0, Math.min(10, source.length)).map((w, i) => ({ satIdx: -1, q: buildDynamicQuestion(w) }));
+    document.getElementById("quiz-mode-label").textContent = "Custom Deck Quiz";
+  } else if (mode === "sat") {
+    quizItems = SAT_CHALLENGE.map((q, i) => ({ satIdx: i, q }));
+    shuffleArray(quizItems);
+    document.getElementById("quiz-mode-label").textContent = "SAT Words-in-Context Challenge";
+  } else if (mode === "missed") {
+    quizItems = state.missedSatIdx.map(i => ({ satIdx: i, q: SAT_CHALLENGE[i] }));
+    document.getElementById("quiz-mode-label").textContent = "Missed SAT Questions Retake";
+  }
+
+  document.getElementById("quiz-menu-card").classList.add("hidden");
+  document.getElementById("quiz-results-card").classList.add("hidden");
+  document.getElementById("quiz-active-card").classList.remove("hidden");
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  quizLocked = false;
+  const entry = quizItems[quizPos];
+  const q = entry.q;
+
+  document.getElementById("quiz-counter").textContent = `Question ${quizPos + 1} of ${quizItems.length}`;
+  document.getElementById("quiz-passage").innerHTML = q.passage;
+  document.getElementById("quiz-stem").textContent = q.stem || "Which choice completes the text with the most logical and precise word?";
+  document.getElementById("quiz-score-live").textContent = `Score: ${quizScore} / ${quizPos}`;
+
+  const fb = document.getElementById("quiz-feedback");
+  fb.className = "feedback-box hidden";
+  fb.innerHTML = "";
+
+  const nextBtn = document.getElementById("quiz-next-btn");
+  nextBtn.classList.add("hidden");
+  nextBtn.textContent = quizPos === quizItems.length - 1 ? "Finish & View Targeted Review →" : "Next Question →";
+
+  const optsEl = document.getElementById("quiz-options");
+  optsEl.innerHTML = "";
+  Object.entries(q.options).forEach(([letter, text]) => {
+    const b = document.createElement("button");
+    b.className = "opt-btn";
+    b.innerHTML = `<span class="opt-badge">${letter}</span><span>${text}</span>`;
+    b.onclick = () => selectQuizAnswer(letter);
+    optsEl.appendChild(b);
+  });
+}
+
+function selectQuizAnswer(letter) {
+  if (quizLocked) return;
+  quizLocked = true;
+
+  const entry = quizItems[quizPos];
+  const q = entry.q;
+  const isRight = letter === q.answer;
+
+  if (isRight) {
+    quizScore++;
+    state.status[q.target] = "known";
+  } else {
+    state.status[q.target] = "unknown";
+  }
+
+  quizLog.push({ satIdx: entry.satIdx, q, chosen: letter, isRight });
+  saveState();
+  updateHeaderStats();
+
+  const btns = document.querySelectorAll("#quiz-options .opt-btn");
+  const keys = Object.keys(q.options);
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    const k = keys[i];
+    if (k === q.answer) b.classList.add("correct");
+    else if (k === letter && !isRight) b.classList.add("wrong");
+  });
+
+  const fb = document.getElementById("quiz-feedback");
+  fb.className = `feedback-box ${isRight ? "correct" : "wrong"}`;
+  fb.innerHTML = `
+    <strong>${isRight ? "✓ Correct!" : `✗ Incorrect — Correct Answer: ${q.answer} (${q.options[q.answer]}). Added back to My Study Deck.`}</strong>
+    <p style="margin-top:4px;">${q.explanation}</p>
+  `;
+
+  document.getElementById("quiz-score-live").textContent = `Score: ${quizScore} / ${quizPos + 1}`;
+  document.getElementById("quiz-next-btn").classList.remove("hidden");
+}
+
+function nextQuizQuestion() {
+  if (quizPos < quizItems.length - 1) {
+    quizPos++;
+    renderQuizQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function finishQuiz() {
+  document.getElementById("quiz-active-card").classList.add("hidden");
+  document.getElementById("quiz-results-card").classList.remove("hidden");
+
+  const total = quizLog.length;
+  const pct = Math.round((quizScore / total) * 100);
+  document.getElementById("res-score").textContent = `${quizScore} / ${total}`;
+  document.getElementById("res-pct").textContent = `${pct}% Accuracy`;
+
+  const missed = quizLog.filter(x => !x.isRight);
+  if (currentQuizMode === "sat" || currentQuizMode === "missed") {
+    state.missedSatIdx = missed.filter(x => x.satIdx >= 0).map(x => x.satIdx);
+    saveState();
+  }
+
+  document.getElementById("res-retake-missed").classList.toggle("hidden", state.missedSatIdx.length === 0);
+
+  const listEl = document.getElementById("res-missed-list");
+  if (missed.length === 0) {
+    listEl.innerHTML = `
+      <div class="feedback-box correct">
+        <strong>Perfect Score!</strong> Every word tested in this round has been marked as Mastered.
+      </div>
+    `;
+  } else {
+    let html = `<h3 style="color:var(--red-text); margin-bottom:10px;">Targeted Review: ${missed.length} Missed Word${missed.length === 1 ? "" : "s"} (Added to Your Study Deck)</h3>`;
+    missed.forEach(m => {
+      const wObj = WORDS.find(w => w.id === m.q.target);
+      html += `
+        <div class="missed-item">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+            <strong style="font-size:1.08rem; color:var(--navy);">${wObj ? wObj.word : m.q.options[m.q.answer]} ${wObj ? `(${wObj.pos})` : ""}</strong>
+            <span style="font-size:0.82rem; font-weight:700; color:var(--red-text);">You chose ${m.chosen} (${m.q.options[m.chosen]}) &bull; Correct: ${m.q.answer}</span>
+          </div>
+          ${wObj ? `<p style="font-size:0.92rem; margin-bottom:4px;"><strong>Definition:</strong> ${wObj.def}</p>` : ""}
+          <p style="font-size:0.88rem; color:var(--text);">${m.q.explanation}</p>
+        </div>
+      `;
+    });
+    listEl.innerHTML = html;
+  }
+}
+
+function exitQuizToMenu() {
+  document.getElementById("quiz-active-card").classList.add("hidden");
+  document.getElementById("quiz-results-card").classList.add("hidden");
+  document.getElementById("quiz-menu-card").classList.remove("hidden");
+  document.getElementById("btn-retake-missed-menu").classList.toggle("hidden", state.missedSatIdx.length === 0);
+}
+
+// ============================================================================
+// UTILITIES
+// ============================================================================
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function escapeRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function escapeHtml(s) { return s.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+
+window.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
